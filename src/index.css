@@ -1,0 +1,148 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #f4f5f8;
+  --bg-accent-1: rgba(91, 95, 240, 0.14);
+  --bg-accent-2: rgba(139, 92, 246, 0.1);
+  --glass-bg: rgba(255, 255, 255, 0.78);
+  --glass-bg-strong: rgba(255, 255, 255, 0.92);
+  --glass-border: rgba(15, 23, 42, 0.08);
+  --text: #0f172a;
+  --text-muted: #5c6578;
+  --text-faint: #8b93a5;
+  --accent: #5b5ff0;
+  --accent-soft: rgba(91, 95, 240, 0.12);
+  --card-shadow: 0 1px 2px rgba(16, 24, 40, 0.05), 0 8px 24px rgba(16, 24, 40, 0.06);
+}
+
+.dark {
+  --bg: #0b0c10;
+  --bg-accent-1: rgba(91, 95, 240, 0.16);
+  --bg-accent-2: rgba(139, 92, 246, 0.08);
+  --glass-bg: rgba(21, 24, 35, 0.62);
+  --glass-bg-strong: rgba(16, 18, 24, 0.86);
+  --glass-border: rgba(255, 255, 255, 0.07);
+  --text: #eef0f6;
+  --text-muted: #9aa1b5;
+  --text-faint: #6b7183;
+  --accent: #7583fb;
+  --accent-soft: rgba(117, 131, 251, 0.14);
+  --card-shadow: 0 0 0 1px rgba(255, 255, 255, 0.04), 0 12px 40px rgba(0, 0, 0, 0.45);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  @apply font-sans antialiased;
+  background-color: var(--bg);
+  color: var(--text);
+  overflow-x: hidden;
+}
+
+* {
+  border-color: var(--glass-border);
+}
+
+::selection {
+  background: var(--accent-soft);
+}
+
+/* Scrollbars */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--text-faint);
+  border-radius: 8px;
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+
+/* Ambient background */
+.ambient {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  background-color: var(--bg);
+}
+.ambient::before,
+.ambient::after {
+  content: '';
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(90px);
+}
+.ambient::before {
+  width: 640px;
+  height: 640px;
+  top: -180px;
+  left: -120px;
+  background: var(--bg-accent-1);
+  animation: pulse-glow 8s ease-in-out infinite;
+}
+.ambient::after {
+  width: 520px;
+  height: 520px;
+  bottom: -200px;
+  right: -100px;
+  background: var(--bg-accent-2);
+  animation: pulse-glow 10s ease-in-out infinite reverse;
+}
+
+/* Glass surfaces */
+.glass {
+  background: var(--glass-bg);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--card-shadow);
+}
+.glass-strong {
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(24px) saturate(150%);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--card-shadow);
+}
+
+.text-muted {
+  color: var(--text-muted);
+}
+.text-faint {
+  color: var(--text-faint);
+}
+
+/* Skeleton shimmer */
+.skeleton {
+  @apply animate-pulse rounded-lg;
+  background: var(--accent-soft);
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
