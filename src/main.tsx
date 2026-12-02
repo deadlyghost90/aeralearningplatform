@@ -31,7 +31,7 @@ const googleProvider = new GoogleAuthProvider()
 const appleProvider = new AppleAuthProvider()
 
 // ===== LAZY-LOADED PAGES =====
-const Landing = lazy(() => import('@/pages/landing/Landing').then((m) => ({ default: m.Landing })))
+const Landing = lazy(() => import('@/pages/landing/IntroLanding').then((m) => ({ default: m.IntroLanding })))
 const CreatorStudioLanding = lazy(() => import('@/pages/creatorstudio/CreatorStudioLanding').then((m) => ({ default: m.CreatorStudioLanding })))
 const Overview = lazy(() => import('@/pages/overview/Overview').then((m) => ({ default: m.Overview })))
 const SkillsHome = lazy(() => import('@/pages/skills/SkillsHome').then((m) => ({ default: m.SkillsHome })))
