@@ -35,12 +35,17 @@ type NavItem = {
 }
 
 const NAV: NavItem[] = [
-  { href: '/', label: 'Overview', icon: LayoutDashboard },
-  { href: '/skills', label: 'Learn Skills', icon: BookOpen },
-  { href: '/xp', label: 'XP & Leaderboard', icon: Trophy },
-  { href: '/community', label: 'Community', icon: Users },
-  { href: '/tutorials', label: 'Tutorials', icon: PlayCircle },
-  { href: '/creator', label: 'Creator Studio', icon: PenTool, creator: true },
+  { href: '/app/overview', label: 'Dashboard', icon: LayoutDashboard },
+  { href: '/app/skills', label: 'My Skills', icon: BookOpen },
+  { href: '/app/xp', label: 'XP & Leaderboard', icon: Trophy },
+  { href: '/app/community', label: 'Community', icon: Users },
+  { href: '/app/tutorials', label: 'Tutorials', icon: PlayCircle },
+  { href: '/app/creator', label: 'Creator Studio', icon: PenTool, creator: true },
+  { href: '/app/creator/studio', label: 'Creator Studio', icon: PenTool, creator: true, subItems: [
+    { href: '/app/creator/studio/dashboard', label: 'Dashboard' },
+    { href: '/app/creator/studio/earnings', label: 'Earnings' },
+    { href: '/app/creator/studio/audience', label: 'Audience' },
+  ]},
 ]
 
 interface SidebarProps {
@@ -118,23 +123,42 @@ export function Sidebar({ open, onClose }: SidebarProps) {
         <nav className="flex-1 px-3 py-2 space-y-1 overflow-y-auto" aria-label="Main navigation">
           {NAV.map((item) => {
             const isActive = location.pathname === item.href || location.pathname.startsWith(item.href + '/')
+            const hasSubItems = item.subItems && item.subItems.length > 0
             return (
-              <Tooltip key={item.href} content={item.label} side="right">
-                <NavLink
-                  to={item.href}
-                  onClick={onClose}
-                  className={cn(
-                    'relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors',
-                    isActive
-                      ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
-                      : 'text-[var(--text-muted)] hover:bg-[var(--glass-bg)] hover:text-[var(--text)]'
-                  )}
-                  aria-current={isActive ? 'page' : undefined}
-                >
-                  <item.icon size={20} aria-hidden="true" />
-                  {item.creator && <Badge variant="default" className="ml-auto">Studio</Badge>}
-                </NavLink>
-              </Tooltip>
+              <details className="group" open={false} key={item.href}>
+                <Tooltip key={item.href} content={item.label} side="right">
+                  <NavLink
+                    to={item.href}
+                    onClick={onClose}
+                    className={cn(
+                      'relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors',
+                      isActive
+                        ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
+                        : 'text-[var(--text-muted)] hover:bg-[var(--glass-bg)] hover:text-[var(--text)]'
+                    )}
+                    aria-current={isActive ? 'page' : undefined}
+                  >
+                    <item.icon size={20} aria-hidden="true" />
+                    {item.creator && <Badge variant="default" className="ml-auto">Studio</Badge>}
+                  </NavLink>
+                </Tooltip>
+                {hasSubItems && (
+                  <div className="mt-2 pl-2 text-sm text-[var(--text-muted)]">
+                    {item.subItems.map((sub) => (
+                      <a
+                        key={sub.href}
+                        href={sub.href}
+                        onClick={onClose}
+                        className="block py-1 px-2 rounded hover:bg-[var(--glass-bg)] transition-colors"
+                        style={{ color: 'var(--text-muted)' }}
+                        aria-label={sub.label}
+                      >
+                        {sub.label}
+                      </a>
+                    ))}
+                  </div>
+                )}
+              </details>
             )
           })}
         </nav>
