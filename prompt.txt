@@ -1,33 +1,21 @@
-Yes. Start the development server using `npm run dev` and perform a comprehensive visual and functional audit of the entire Aera Learning Platform.
+The previous Phase 2 audit is complete. Now proceed with the actual implementation described in the current prompt.txt.
 
-Do not immediately start making random design changes.
+Do not stop at analysis, summaries, or planning.
 
-First:
+Start by reviewing the existing architecture and the audit findings. Then implement the complete Aera Learning user journey:
 
-1. Start the local Vite development server.
-2. Open the application in a browser and inspect the actual rendered UI.
-3. Visit every available route, including Overview, Learn Skills, Skill Details, Learning Interface, XP, Leaderboard, Community, Chat, Tutorials, Tutorial View, Creator Studio, and all related Creator pages.
-4. Test both dark and light themes.
-5. Test navigation, search, filters, buttons, forms, modals, dropdowns, and interactive elements.
-6. Test the responsive layouts at desktop, tablet, and mobile sizes.
-7. Check the browser console for errors and inspect failed network requests.
-8. Identify broken images, layout overflow, missing content, nonfunctional interactions, and inconsistent spacing.
+1. Premium introduction/landing page.
+2. Complete authentication flow.
+3. Student onboarding.
+4. Improved student dashboard.
+5. Consistent global navigation and design system.
 
-Then prepare a structured audit report with:
+Preserve all existing working functionality and fixes.
 
-- Working features
-- Broken features
-- Visual design issues
-- Missing functionality
-- Performance concerns
-- Critical issues requiring immediate attention
+Work directly in the existing repository. Implement features, run tests, inspect the actual UI, fix issues, and continue until all feasible phases are complete.
 
-Fix confirmed bugs and broken functionality without unnecessarily redesigning working pages.
+Do not claim completion based on a successful build alone.
 
-Also investigate the approximately 943 kB JavaScript bundle and implement sensible code splitting or lazy loading if appropriate.
+You have permission to make reasonable implementation decisions independently. Only stop when an external dependency, missing credential, or genuinely blocking issue requires my input.
 
-Do not change Git remotes, push commits, or overwrite existing project configuration.
-
-Finally, run `npx tsc --noEmit -p tsconfig.app.json` and `npm run build` again.
-
-Give me the final audit report and list all changes made.
+Begin implementation now.
