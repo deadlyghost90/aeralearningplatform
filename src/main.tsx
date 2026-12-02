@@ -7,6 +7,7 @@ import '@/index.css'
 
 // Lazy-loaded pages for code splitting (pages use named exports)
 const Landing = lazy(() => import('@/pages/landing/Landing').then((m) => ({ default: m.Landing })))
+const CreatorStudioLanding = lazy(() => import('@/pages/creatorstudio/CreatorStudioLanding').then((m) => ({ default: m.CreatorStudioLanding })))
 const Overview = lazy(() => import('@/pages/overview/Overview').then((m) => ({ default: m.Overview })))
 const SkillsHome = lazy(() => import('@/pages/skills/SkillsHome').then((m) => ({ default: m.SkillsHome })))
 const SkillDetail = lazy(() => import('@/pages/skills/SkillDetail').then((m) => ({ default: m.SkillDetail })))
@@ -57,6 +58,9 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
           <Routes>
             {/* Landing — no sidebar/topbar */}
             <Route path="/" element={<Landing />} />
+
+            {/* Creator Studio public route */}
+            <Route path="/creatorstudio" element={<CreatorStudioLanding />} />
 
             {/* Auth routes */}
             <Route path="/login" element={<Login />} />

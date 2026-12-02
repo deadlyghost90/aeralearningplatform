@@ -1,21 +1,1042 @@
-The previous Phase 2 audit is complete. Now proceed with the actual implementation described in the current prompt.txt.
+# AERA LEARNING — ADVANCED UI EVOLUTION & AERA CREATOR STUDIO
 
-Do not stop at analysis, summaries, or planning.
+You are now working as a Principal Product Designer, Senior Full-Stack Engineer, Design Systems Architect, and EdTech Product Engineer.
 
-Start by reviewing the existing architecture and the audit findings. Then implement the complete Aera Learning user journey:
+Your task is to significantly elevate the existing Aera Learning platform and introduce a comprehensive, independent product experience called **Aera Creator Studio**.
 
-1. Premium introduction/landing page.
-2. Complete authentication flow.
-3. Student onboarding.
-4. Improved student dashboard.
-5. Consistent global navigation and design system.
+This is an implementation task, not a design proposal.
 
-Preserve all existing working functionality and fixes.
+Work directly inside the existing Aera Learning repository. Do not create a separate project, duplicate the application, or replace the current technology stack unnecessarily.
 
-Work directly in the existing repository. Implement features, run tests, inspect the actual UI, fix issues, and continue until all feasible phases are complete.
+==================================================
+PART 1 — DESIGN RESEARCH & COMPONENT INSPIRATION
+==================================================
 
-Do not claim completion based on a successful build alone.
+REFERENCE WEBSITE:
 
-You have permission to make reasonable implementation decisions independently. Only stop when an external dependency, missing credential, or genuinely blocking issue requires my input.
+https://21st.dev/
 
-Begin implementation now.
+Study the component library and use it as a design research reference.
+
+Explore the following component categories:
+
+MARKETING:
+- Hero sections
+- Animated heroes
+- Navigation menus
+- Feature sections
+- Bento grids
+- Interactive galleries
+- Backgrounds and shaders
+- Pricing sections
+- Testimonials
+- Calls to action
+- Footers
+
+APPLICATION UI:
+- Dashboards
+- Sidebars
+- Cards
+- Charts and data visualization
+- Forms
+- File uploads
+- Search interfaces
+- Tabs
+- Steppers
+- Notifications
+- Dialogs and modals
+- Tables
+- Progress indicators
+- Onboarding components
+- Empty states
+- AI chat interfaces
+
+REFERENCE COMPONENT CONCEPTS TO EXPLORE:
+
+- Scroll Media Expansion Hero
+- Shader Animation
+- Aurora Background
+- Liquid Glass Button
+- Interactive Image Accordion
+- Container Scroll Animation
+- Scroll Morph Hero
+- Bento Product Features
+- Creator Dashboard
+- Dashboard with Collapsible Sidebar
+- Analytics Bento
+- Animated Sidebar
+- Interactive Line Chart
+- Motion Footer
+- Sign In
+- Learning Hero Section
+
+Use the official component previews and their available prompts as inspiration where accessible.
+
+If 21st MCP or CLI integration is already configured, use it to search, preview, and evaluate relevant components before implementing them.
+
+If it is not configured, do not waste time installing paid services or requesting unnecessary API keys. Use the publicly accessible component references and recreate suitable patterns using the existing project stack.
+
+IMPORTANT:
+- Remix component concepts into Aera's own design language.
+- Do not blindly copy entire templates.
+- Do not reproduce proprietary source code without respecting its license.
+- Adapt components to the actual application architecture.
+- Avoid mixing unrelated visual styles.
+- Do not install multiple animation libraries for individual sections.
+- Prefer reusable components and shared design tokens.
+
+The objective is to achieve the quality of carefully selected and assembled design-engineered components, not a generic AI-generated website.
+
+==================================================
+PART 2 — EXISTING PLATFORM PRESERVATION
+==================================================
+
+Before making changes:
+
+1. Inspect the complete repository.
+2. Review the existing implementation and previous audit findings.
+3. Inspect every current route.
+4. Identify existing authentication, database, API, and authorization architecture.
+5. Review the existing student dashboard.
+6. Review the existing design system.
+7. Check the Git working tree.
+8. Identify existing components that can be reused.
+9. Identify technical limitations.
+
+Preserve:
+- Existing student experience.
+- Existing working authentication.
+- Existing student dashboard functionality.
+- Existing learning features.
+- Existing route behavior.
+- Existing theme functionality.
+- Existing backend integrations.
+
+Do not rewrite working features without a documented reason.
+
+The current platform is the foundation of this project.
+
+==================================================
+PART 3 — ADVANCED AERA DESIGN SYSTEM
+==================================================
+
+Establish a refined and reusable design system.
+
+BRAND:
+Aera Learning
+
+CREATOR PRODUCT:
+Aera Creator Studio
+
+DESIGN DIRECTION:
+
+Create a premium educational technology experience combining:
+- Editorial typography.
+- Sophisticated SaaS layouts.
+- Carefully composed bento grids.
+- Refined gradients.
+- Layered surfaces.
+- Subtle glass effects.
+- Soft ambient lighting.
+- Smooth scroll interactions.
+- High-quality hover states.
+- Thoughtful micro-interactions.
+- Precise spacing.
+- Consistent component dimensions.
+
+COLOR DIRECTION:
+
+Primary:
+- Deep Indigo
+- Electric Violet
+- Sophisticated Purple
+
+Supporting:
+- Neutral Slate
+- Soft White
+- Graphite
+- Muted Lavender
+
+Create proper light and dark themes.
+
+Do not make every component purple.
+
+Use accent colors selectively.
+
+DESIGN TOKENS:
+
+Centralize:
+- Primary and secondary colors.
+- Background surfaces.
+- Text colors.
+- Borders.
+- Shadows.
+- Typography scales.
+- Spacing.
+- Border radii.
+- Animation durations.
+- Focus states.
+- Z-index layers.
+
+All components must consume these tokens.
+
+TYPOGRAPHY:
+
+Use a consistent modern typography system.
+
+Create clear differentiation between:
+- Display headings.
+- Page headings.
+- Section headings.
+- Body text.
+- Captions.
+- Metadata.
+- Numerical metrics.
+
+Avoid oversized text everywhere.
+
+MOTION:
+
+Use motion intentionally.
+
+Examples:
+- Scroll-triggered section reveals.
+- Subtle parallax.
+- Animated counters.
+- Interactive card hover.
+- Smooth tab transitions.
+- Page transitions.
+- Progress animations.
+- Carefully controlled background movement.
+
+Respect prefers-reduced-motion.
+
+Do not compromise performance for decorative effects.
+
+==================================================
+PART 4 — AERA CREATOR STUDIO: A SEPARATE PRODUCT
+==================================================
+
+This is the most important new requirement.
+
+Aera Creator Studio must feel like a dedicated professional creator platform inside Aera Learning.
+
+It must have:
+
+1. Its own public introduction page.
+2. Its own navigation.
+3. Its own design language within the Aera brand.
+4. Its own authenticated creator workspace.
+5. Its own sidebar.
+6. Its own dashboard.
+7. Its own feature navigation.
+8. Its own content creation workflows.
+9. Its own settings and profile experience.
+
+Do not simply add a Creator Studio link to the existing student dashboard.
+
+Do not reuse the student dashboard layout as the Creator Studio dashboard.
+
+The Creator Studio must have a distinct identity and a dedicated application shell.
+
+--------------------------------------------------
+4A — PUBLIC CREATOR STUDIO INTRODUCTION
+--------------------------------------------------
+
+PRIMARY ROUTE:
+
+/creatorstudio
+
+This is the public marketing and introduction page for Aera Creator Studio.
+
+It must be a complete standalone product landing experience.
+
+NAVIGATION:
+
+- Aera Creator Studio logo/wordmark.
+- Product.
+- Features.
+- Course Builder.
+- Resources.
+- Sign In.
+- Start Creating CTA.
+
+HERO SECTION:
+
+Create a distinctive, high-quality hero.
+
+Headline direction:
+
+"Your Knowledge Deserves a Better Classroom."
+
+Supporting message:
+
+"Create structured learning experiences, build engaging courses, manage educational content, and turn your expertise into meaningful learning."
+
+Primary CTA:
+"Start Creating"
+
+Secondary CTA:
+"Explore Creator Studio"
+
+Hero visual:
+
+Build an impressive product showcase using actual Creator Studio interface components.
+
+Show:
+- A course editor preview.
+- A curriculum structure.
+- Lesson cards.
+- Media assets.
+- Publishing controls.
+- A small analytics visualization.
+
+The hero must visually communicate what the product does.
+
+Do not use a random stock image as the primary visual.
+
+Use a composed interface mockup or actual reusable application components.
+
+LANDING PAGE SECTIONS:
+
+1. Hero.
+2. Creator workflow introduction.
+3. Feature showcase.
+4. Interactive course builder demonstration.
+5. Content organization.
+6. Learning experience preview.
+7. Creator analytics preview.
+8. How it works.
+9. FAQ.
+10. Final CTA.
+11. Professional footer.
+
+The landing page should use a deliberate narrative rather than blindly including every possible section.
+
+FEATURE SHOWCASE:
+
+Introduce the actual available capabilities:
+
+- Course creation.
+- Curriculum organization.
+- Lesson authoring.
+- Learning materials.
+- Assessments.
+- Media organization.
+- Course publishing.
+- Student engagement.
+- Learning analytics.
+
+Do not claim that an unfinished or unsupported feature is already available.
+
+INTERACTIVE PRODUCT DEMO:
+
+Create a small, functional demonstration of the course-building workflow.
+
+Users should be able to interact with a sample curriculum, expand modules, inspect lessons, and explore the editor preview.
+
+Do not create a fake full backend just to make the marketing demo appear functional.
+
+FINAL CTA:
+
+"Start building your learning experience."
+
+CTA should lead into the appropriate creator registration or onboarding route.
+
+--------------------------------------------------
+4B — CREATOR AUTHENTICATION & ONBOARDING
+--------------------------------------------------
+
+Integrate Creator Studio with the existing authentication architecture.
+
+Do not create an insecure second authentication system.
+
+Creator onboarding should be distinct from student onboarding.
+
+Suggested flow:
+
+1. Welcome to Creator Studio.
+2. Creator profile.
+3. Display name.
+4. Creator bio.
+5. Areas of expertise.
+6. Intended content type.
+7. Creator workspace setup.
+8. Completion.
+
+Support:
+- Existing authenticated users entering Creator Studio.
+- New users registering for creator access.
+- Users returning to incomplete onboarding.
+- Appropriate access checks.
+
+Use existing role and permission models where possible.
+
+If the existing system has no creator role, design a compatible authorization extension.
+
+Do not grant administrative privileges to creators.
+
+Do not let students access creator-only functionality without authorization.
+
+==================================================
+PART 5 — CREATOR STUDIO APPLICATION
+==================================================
+
+PRIMARY APPLICATION ROUTE:
+
+/creatorstudio/dashboard
+
+Build a dedicated professional workspace.
+
+The Creator Studio interface should feel like a serious content-production environment rather than a basic admin dashboard.
+
+--------------------------------------------------
+5A — CREATOR STUDIO LAYOUT
+--------------------------------------------------
+
+Create an independent application shell.
+
+LEFT SIDEBAR:
+
+Workspace section:
+- Overview
+- My Courses
+- Course Builder
+- Content Library
+- Media Library
+- Assessments
+
+Management section:
+- Learners
+- Analytics
+- Publishing
+
+Personal section:
+- Creator Profile
+- Workspace Settings
+- Help & Support
+
+SIDEBAR FEATURES:
+
+- Collapsible desktop sidebar.
+- Icon and label navigation.
+- Active route indication.
+- Tooltips in collapsed mode.
+- Workspace identity.
+- Creator avatar.
+- Responsive mobile navigation.
+- Consistent navigation hierarchy.
+
+TOP BAR:
+
+- Breadcrumb navigation.
+- Global search.
+- Notifications.
+- Theme switch.
+- Creator profile menu.
+- Contextual page actions.
+
+Use a responsive layout that works properly on smaller screens.
+
+--------------------------------------------------
+5B — CREATOR DASHBOARD OVERVIEW
+--------------------------------------------------
+
+The overview should give creators an immediate understanding of their workspace.
+
+WELCOME SECTION:
+
+"Welcome back, [Creator Name]"
+
+Supporting text:
+
+"Here's what's happening across your learning content."
+
+PRIMARY ACTION:
+
+"Create New Course"
+
+METRIC CARDS:
+
+- Total Courses.
+- Published Courses.
+- Total Learners.
+- Total Lessons.
+
+Additional analytics:
+- Recent content activity.
+- Course performance.
+- Learner engagement.
+- Content completion.
+- Recent publishing activity.
+
+VISUALIZATIONS:
+
+Use interactive charts and thoughtful data visualization.
+
+Examples:
+- Learner growth over time.
+- Course engagement.
+- Content completion.
+- Course performance comparison.
+
+Use date filters where actual data supports them.
+
+RECENT ACTIVITY:
+
+Display:
+- Recently edited courses.
+- New publishing activity.
+- Recent learner activity.
+- Content updates.
+
+QUICK ACTIONS:
+
+- Create a course.
+- Add a lesson.
+- Upload a resource.
+- Create an assessment.
+
+IMPORTANT:
+
+Do not display fabricated creator statistics as real data.
+
+For empty workspaces, create intentional empty states with useful onboarding guidance.
+
+--------------------------------------------------
+5C — COURSE MANAGEMENT
+--------------------------------------------------
+
+ROUTE:
+
+/creatorstudio/courses
+
+Build a complete course management interface.
+
+Features:
+
+- Grid and list view.
+- Search courses.
+- Filter by status.
+- Sort by modification date.
+- Course thumbnails.
+- Course titles.
+- Descriptions.
+- Last updated.
+- Publication status.
+- Course actions.
+
+Course statuses:
+
+- Draft.
+- In Review.
+- Published.
+- Archived.
+
+Each course card should have meaningful actions:
+
+- Open.
+- Edit.
+- Preview.
+- Duplicate.
+- Archive.
+
+Deletion must require confirmation.
+
+Include a useful empty state.
+
+--------------------------------------------------
+5D — ADVANCED COURSE BUILDER
+--------------------------------------------------
+
+ROUTE:
+
+/creatorstudio/courses/:courseId/builder
+
+This is a core Creator Studio feature.
+
+Design it as an advanced educational content production workspace.
+
+LAYOUT:
+
+Three-panel editor where screen space allows:
+
+LEFT PANEL:
+Curriculum navigation.
+
+CENTER PANEL:
+Current lesson or course editing canvas.
+
+RIGHT PANEL:
+Contextual properties and settings.
+
+TOP TOOLBAR:
+- Back to courses.
+- Course title.
+- Save status.
+- Preview.
+- Publishing status.
+- Publish action.
+
+CURRICULUM BUILDER:
+
+Allow creators to:
+
+- Create modules.
+- Rename modules.
+- Delete modules.
+- Reorder modules.
+- Expand and collapse modules.
+- Add lessons.
+- Rename lessons.
+- Reorder lessons.
+- Duplicate lessons.
+- Organize course sections.
+
+Use drag-and-drop only if it can be implemented reliably with accessible keyboard alternatives.
+
+LESSON EDITOR:
+
+Support the content formats that the existing backend can safely store:
+
+- Rich text.
+- Headings.
+- Paragraphs.
+- Lists.
+- Images.
+- Video embeds.
+- External resources.
+- Downloadable learning materials.
+- Code blocks where relevant.
+
+EDITOR FEATURES:
+
+- Autosave.
+- Manual save.
+- Unsaved-change indicator.
+- Undo and redo where supported.
+- Preview mode.
+- Content validation.
+- Word count.
+- Lesson settings.
+
+Do not claim autosave unless persistence is working.
+
+COURSE SETTINGS:
+
+- Course title.
+- Description.
+- Cover image.
+- Learning objectives.
+- Category.
+- Difficulty level.
+- Estimated duration.
+- Prerequisites.
+- Course visibility.
+- Publication status.
+
+Do not add unsupported monetization or payment functionality.
+
+--------------------------------------------------
+5E — MEDIA LIBRARY
+--------------------------------------------------
+
+ROUTE:
+
+/creatorstudio/media
+
+Create a professional asset management workspace.
+
+Features:
+
+- Upload interface.
+- Drag-and-drop file selection.
+- Image previews.
+- File information.
+- Search.
+- Filters.
+- File categories.
+- Sorting.
+- Delete confirmation.
+- Asset selection inside course editing.
+
+Support only formats and file sizes permitted by the existing storage provider.
+
+Implement proper upload progress, validation, errors, and retry states.
+
+Never expose storage credentials.
+
+If storage is not configured, provide an honest setup-required state rather than pretending uploads work.
+
+--------------------------------------------------
+5F — ASSESSMENT BUILDER
+--------------------------------------------------
+
+ROUTE:
+
+/creatorstudio/assessments
+
+Build an assessment creation interface.
+
+Support available question formats:
+
+- Multiple choice.
+- True/false.
+- Short answer.
+- Question instructions.
+- Answer options.
+- Correct answer configuration.
+- Explanations.
+- Points.
+- Assessment preview.
+
+Provide a structured question editor.
+
+Include:
+- Question ordering.
+- Add/remove questions.
+- Validation.
+- Save states.
+- Preview.
+
+Only implement grading behavior that the existing backend can support.
+
+--------------------------------------------------
+5G — LEARNER MANAGEMENT
+--------------------------------------------------
+
+ROUTE:
+
+/creatorstudio/learners
+
+Create a learner management interface.
+
+Features, subject to available data and permissions:
+
+- Learner directory.
+- Search.
+- Course enrollment filters.
+- Progress indicators.
+- Completion status.
+- Recent learning activity.
+- Learner profile details.
+
+Do not expose private learner information unnecessarily.
+
+Creators should only access learner records associated with courses or workspaces they are authorized to manage.
+
+--------------------------------------------------
+5H — CREATOR ANALYTICS
+--------------------------------------------------
+
+ROUTE:
+
+/creatorstudio/analytics
+
+Create a dedicated analytics experience.
+
+Sections:
+
+- Overview.
+- Learner growth.
+- Course performance.
+- Lesson completion.
+- Engagement.
+- Assessment performance.
+
+Use:
+- Interactive line charts.
+- Bar charts.
+- KPI cards.
+- Date range filters.
+- Course filters.
+- Helpful tooltips.
+- Clear empty states.
+
+Use real backend data wherever available.
+
+Clearly label demo data during development.
+
+Do not fabricate growth percentages or performance claims.
+
+--------------------------------------------------
+5I — CREATOR PROFILE & SETTINGS
+--------------------------------------------------
+
+ROUTES:
+
+/creatorstudio/profile
+/creatorstudio/settings
+
+Profile:
+- Display name.
+- Profile image.
+- Bio.
+- Expertise.
+- Public creator information.
+
+Settings:
+- Account preferences.
+- Workspace preferences.
+- Notification preferences.
+- Theme preferences.
+- Security settings.
+- Session management where supported.
+
+Respect existing account security architecture.
+
+==================================================
+PART 6 — ROUTE ARCHITECTURE
+==================================================
+
+Implement a clear and maintainable route structure.
+
+Suggested routes:
+
+PUBLIC:
+- /creatorstudio
+- /creatorstudio/features
+- /creatorstudio/sign-in
+- /creatorstudio/register
+
+AUTHENTICATED:
+- /creatorstudio/onboarding
+- /creatorstudio/dashboard
+- /creatorstudio/courses
+- /creatorstudio/courses/new
+- /creatorstudio/courses/:courseId/builder
+- /creatorstudio/media
+- /creatorstudio/assessments
+- /creatorstudio/learners
+- /creatorstudio/analytics
+- /creatorstudio/profile
+- /creatorstudio/settings
+
+Adapt these routes to the existing router.
+
+Avoid route collisions.
+
+Use lazy loading for substantial pages where supported.
+
+Protect creator routes with proper authorization.
+
+Preserve student route behavior.
+
+==================================================
+PART 7 — IMPROVE THE EXISTING STUDENT EXPERIENCE
+==================================================
+
+Do not neglect the existing student dashboard.
+
+Review and refine:
+
+- Sidebar.
+- Dashboard hierarchy.
+- XP presentation.
+- Rank progression.
+- Learning streak.
+- Skills.
+- Weekly activity.
+- Recent achievements.
+- Recommended content.
+
+Improve repetitive visualizations and unnecessary cards.
+
+Keep the student experience simpler than Creator Studio.
+
+The two products should share the Aera brand but have different information architecture.
+
+==================================================
+PART 8 — INTERACTION & FUNCTIONALITY
+==================================================
+
+Every visible control must perform its intended action.
+
+Implement:
+
+- Navigation.
+- Search.
+- Sorting.
+- Filters.
+- Dropdowns.
+- Tabs.
+- Modals.
+- File uploads.
+- Course creation.
+- Course editing.
+- Curriculum organization.
+- Lesson editing.
+- Assessment creation.
+- Preview.
+- Save operations.
+- Theme switching.
+- Notifications.
+
+Use real application state.
+
+Use existing backend APIs and database models.
+
+Do not create fake API responses to simulate functionality.
+
+Do not add decorative controls that appear interactive but do nothing.
+
+Use proper loading, success, empty, error, and confirmation states.
+
+==================================================
+PART 9 — PERFORMANCE, ACCESSIBILITY & RESPONSIVENESS
+==================================================
+
+Test:
+
+- 360px.
+- 390px.
+- 768px.
+- 1024px.
+- 1366px.
+- 1920px.
+
+Requirements:
+
+- No horizontal overflow.
+- Responsive navigation.
+- Proper editor behavior on mobile.
+- Accessible keyboard navigation.
+- Visible focus states.
+- Proper semantic HTML.
+- Accessible form labels.
+- Sufficient contrast.
+- Reduced-motion support.
+- Optimized images.
+- Lazy-loaded heavy components.
+- No unnecessary animation runtimes.
+
+Do not allow the course builder to become unusable on smaller screens.
+
+On mobile, reorganize its panels into appropriate tabs, drawers, or stacked views.
+
+==================================================
+PART 10 — SEO & PRODUCT IDENTITY
+==================================================
+
+For the public Creator Studio landing page:
+
+- Meaningful page title.
+- Meta description.
+- Open Graph metadata.
+- Social preview image where available.
+- Proper heading hierarchy.
+- Descriptive links.
+- Semantic sections.
+- Responsive metadata.
+
+Suggested title:
+
+Aera Creator Studio — Build Better Learning Experiences
+
+Suggested description:
+
+Create courses, organize lessons, manage learning resources, and build meaningful educational experiences with Aera Creator Studio.
+
+Do not expose private workspace pages to search engines.
+
+==================================================
+PART 11 — IMPLEMENTATION WORKFLOW
+==================================================
+
+Work in the following order:
+
+PHASE 1:
+Repository inspection and architecture review.
+
+PHASE 2:
+Design research and component selection.
+
+PHASE 3:
+Refine shared design tokens and component primitives.
+
+PHASE 4:
+Improve existing Aera Learning interface.
+
+PHASE 5:
+Build Creator Studio public introduction page.
+
+PHASE 6:
+Implement creator authentication and onboarding.
+
+PHASE 7:
+Build independent Creator Studio application shell.
+
+PHASE 8:
+Implement Creator Studio dashboard.
+
+PHASE 9:
+Implement course management and course builder.
+
+PHASE 10:
+Implement media library and assessments.
+
+PHASE 11:
+Implement learner management and analytics.
+
+PHASE 12:
+Integrate profile, settings, and authorization.
+
+PHASE 13:
+Test all routes, workflows, and responsive layouts.
+
+PHASE 14:
+Optimize performance and fix outstanding issues.
+
+Do not stop after creating the implementation plan.
+
+Continue with actual code implementation.
+
+After every major phase:
+- Run TypeScript checks.
+- Run the production build.
+- Test affected routes.
+- Inspect the UI.
+- Fix discovered errors.
+- Commit completed work when the Git working tree and existing changes permit it.
+
+Never overwrite unrelated uncommitted work.
+
+==================================================
+PART 12 — FINAL DELIVERY
+==================================================
+
+At the end, provide a detailed report:
+
+1. Features implemented.
+2. Creator Studio routes created.
+3. Existing routes modified.
+4. Components created and reused.
+5. Backend integrations.
+6. Database changes.
+7. Authentication and authorization changes.
+8. Features tested.
+9. Build and TypeScript results.
+10. Responsive testing results.
+11. Remaining limitations.
+12. Required environment variables.
+13. Deployment instructions.
+
+Do not claim that unsupported integrations work.
+
+Do not claim that untested workflows passed.
+
+FINAL PRODUCT VISION:
+
+Aera Learning should become a complete learning ecosystem.
+
+Students use Aera Learning to discover knowledge, develop skills, follow learning paths, and track their progress.
+
+Creators use Aera Creator Studio to create courses, organize educational content, manage learning experiences, and understand how their content performs.
+
+Both experiences belong to the same Aera ecosystem, but Creator Studio must have its own identity, introduction page, application shell, dashboard, and advanced workflows.
+
+Do not build a generic admin panel.
+
+Build a serious, carefully designed educational creation platform.
+
+START BY INSPECTING THE EXISTING REPOSITORY AND EXECUTE THE IMPLEMENTATION.
