@@ -7,12 +7,13 @@ const badgeVariants = cva(
   {
     variants: {
       variant: {
-        default: 'border-transparent bg-[var(--accent-soft)] text-[var(--accent)]',
-        subtle: 'bg-[var(--glass-bg)] text-[var(--text-muted)]',
+        default: 'border-transparent bg-aera-indigo-100 text-aera-indigo-500',
+        subtle: 'bg-aera-surface-light-2 text-aera-text-muted',
         success: 'bg-emerald-500/15 text-emerald-500',
         warning: 'bg-amber-500/15 text-amber-500',
         danger: 'bg-red-500/15 text-red-500',
-        outline: 'border-[var(--glass-border)] text-[var(--text-muted)]',
+        outline: 'border border-aera-indigo-300 text-aera-text-muted',
+        pill: 'px-3 py-1.5',
       },
     },
     defaultVariants: { variant: 'default' },
@@ -24,3 +25,5 @@ export interface BadgeProps extends HTMLAttributes<HTMLSpanElement>, VariantProp
 export function Badge({ className, variant, ...props }: BadgeProps) {
   return <span className={cn(badgeVariants({ variant }), className)} {...props} />
 }
+
+export { badgeVariants }

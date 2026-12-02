@@ -6,18 +6,25 @@ import { TUTORIALS } from '@/data/mock/tutorials'
 import { POSTS } from '@/data/mock/community'
 import { MOCK_USERS, rankForXp, levelForXp } from '@/data/mock/users'
 import { ActivityChart, RadialChart } from '@/components/charts/ActivityChart'
-import { Card } from '@/components/ui/Card'
-import { Button } from '@/components/ui/Button'
-import { Badge } from '@/components/ui/Badge'
-import { Avatar } from '@/components/ui/Avatar'
-import { Progress } from '@/components/ui/Progress'
+import {
+  GlassPanel,
+  GlassCard,
+  GlassButton,
+  GlassPanel,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+  CardContent,
+  CardAction,
+  Badge,
+  Progress,
+} from '@/components/ui'
 import { formatNumber, timeAgo } from '@/utils/format'
 import {
   Award,
   Flame,
   Target,
   BookOpen,
-  PlayCircle,
   Users,
   TrendingUp,
   ArrowRight,
@@ -57,7 +64,6 @@ export function Overview() {
     return progress.length > 0 && progress.length < s.chapters.flatMap((c) => c.lessons).length
   }).slice(0, 3)
 
-  
   // Recommended skills
   const recommendedSkills = SKILLS.filter((s) => !lessonProgress[s.id]?.length).slice(0, 3)
 
@@ -68,125 +74,181 @@ export function Overview() {
   const recentPosts = POSTS.filter((p) => !p.isAnnouncement).slice(0, 3)
 
   return (
-    <div className="space-y-6">
-      {/* Welcome header */}
-      <motion.div
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
-      >
-        <div>
-          <h1 className="text-2xl font-bold text-[var(--text)]">Welcome back, {CURRENT_USER.displayName}</h1>
-          <p className="mt-1 text-[var(--text-muted)]">
-            You're {xpToNext === 0 ? 'at the top rank' : `${formatNumber(xpToNext)} XP from ${next.name}`} • Level {level}
-          </p>
-        </div>
-        <div className="flex items-center gap-3">
-          <Button variant="secondary" size="sm" onClick={() => navigate('/skills')}>
-            <BookOpen size={16} /> Continue Learning
-          </Button>
-          <Button size="sm" onClick={() => navigate('/xp')}>
-            <Target size={16} /> View XP
-          </Button>
-        </div>
-      </motion.div>
+    <main className="min-h-screen bg-aera-surface-dark text-aera-text">
+      <Ambient />
 
-      {/* Stats row */}
-      <motion.div
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.05 }}
-        className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
-      >
-        <StatCard
-          label="Total XP"
-          value={formatNumber(xp)}
-          icon={<Zap className="text-amber-400" />}
-          trend="+2,140 this month"
-        />
-        <StatCard
-          label="Current Rank"
-          value={current.name}
-          icon={<Trophy className="text-[var(--accent)]" />}
-          trend={`${current.name} • ${formatNumber(xpInRank)}/${formatNumber(xpNeededForRank)} XP`}
-          badge={<Badge variant="default">{current.name}</Badge>}
-        />
-        <StatCard
-          label="Learning Streak"
-          value={`${CURRENT_USER.streak} days`}
-          icon={<Flame className="text-orange-400" />}
-          trend={CURRENT_USER.streak > 7 ? 'On fire! 🔥' : 'Keep it going'}
-        />
-        <StatCard
-          label="Skills Completed"
-          value={CURRENT_USER.skillsCompleted}
-          icon={<Award className="text-emerald-400" />}
-          trend={`${CURRENT_USER.skillsInProgress} in progress`}
-        />
-      </motion.div>
-
-      {/* Main content grid */}
-      <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
-        <div className="space-y-6">
-          {/* XP Progress to next rank */}
-          <motion.section
+      {/* Header with Glass Panel */}
+      <header className="py-8 lg:py-12 border-b border-aera-indigo-300/30">
+        <GlassPanel
+          blur="md"
+          className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
+        >
+          <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
-            className="glass-strong rounded-xl p-5"
+            className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
           >
+            <div>
+              <h1 className="text-3xl font-extrabold tracking-tight">
+                Welcome back, {CURRENT_USER.displayName}
+              </h1>
+              <p className="mt-2 text-aera-text-muted">
+                {xpToNext === 0
+                  ? 'You're at the top rank'
+                  : `${formatNumber(xpToNext)} XP from ${next.name}`}
+              </p>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <GlassButton variant="secondary" size="sm" onClick={() => navigate('/skills')}>
+                <BookOpen size={16} /> Continue Learning
+              </GlassButton>
+              <GlassButton size="sm" onClick={() => navigate('/xp')}>
+                <Target size={16} /> View XP
+              </GlassButton>
+            </div>
+          </motion.div>
+        </GlassPanel>
+      </header>
+
+      {/* Premium Stats Row */}
+      <motion.div
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0, duration: 0.6 }}
+        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 my-6"
+      >
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {/* Total XP Card */}
+          <GlassCard interactive shadow="sm" onClick={() => navigate('/xp')}>
+            <div className="flex items-start justify-between">
+              <div>
+                <p className="text-aera-text-muted text-sm">Total XP</p>
+                <p className="mt-1 text-2xl font-extrabold text-aera-text">{formatNumber(xp)}</p>
+              </div>
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-aera-indigo-100 text-aera-indigo-500">
+                <Zap className="text-xl" />
+              </div>
+            </div>
+          </GlassCard>
+
+          {/* Current Rank Card */}
+          <GlassCard interactive shadow="sm" onClick={() => navigate('/xp')}>
+            <div className="flex items-start justify-between">
+              <div>
+                <p className="text-aera-text-muted text-sm">Current Rank</p>
+                <p className="mt-1 text-2xl font-extrabold text-aera-text">{current.name}</p>
+              </div>
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-aera-indigo-100 text-aera-indigo-500">
+                <Trophy className="text-xl" />
+              </div>
+            </div>
+          </GlassCard>
+
+          {/* Learning Streak Card */}
+          <GlassCard interactive shadow="sm" onClick={() => navigate('/overview')}>
+            <div className="flex items-start justify-between">
+              <div>
+                <p className="text-aera-text-muted text-sm">Learning Streak</p>
+                <p className="mt-1 text-2xl font-extrabold text-aera-text">
+                  {CURRENT_USER.streak} days
+                </p>
+              </div>
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-aera-indigo-100 text-aera-indigo-500">
+                <Flame className="text-orange-400 text-xl" />
+              </div>
+            </div>
+          </GlassCard>
+
+          {/* Skills Completed Card */}
+          <GlassCard interactive shadow="sm" onClick={() => navigate('/skills')}>
+            <div className="flex items-start justify-between">
+              <div>
+                <p className="text-aera-text-muted text-sm">Skills Completed</p>
+                <p className="mt-1 text-2xl font-extrabold text-aera-text">
+                  {CURRENT_USER.skillsCompleted}
+                </p>
+              </div>
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-aera-indigo-100 text-aera-indigo-500">
+                <Award className="text-emerald-400 text-xl" />
+              </div>
+            </div>
+          </GlassCard>
+        </div>
+      </motion.div>
+
+      {/* Main Content Area */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
+
+          {/* XP Progress Section */}
+          <GlassCard shadow="lg" className="p-6">
             <div className="flex items-center justify-between mb-4">
               <div>
-                <h2 className="font-semibold text-[var(--text)]">Progress to {next.name}</h2>
-                <p className="text-sm text-[var(--text-muted)]">
+                <h2 className="font-semibold text-aera-text">Progress to {next.name}</h2>
+                <p className="text-sm text-aera-text-muted">
                   {formatNumber(xpInRank)} / {formatNumber(xpNeededForRank)} XP in this rank
                 </p>
               </div>
               <div className="text-right">
-                <p className="text-lg font-bold text-[var(--text)]">
+                <p className="text-lg font-bold text-aera-text">
                   {Math.min(100, Math.round((xpInRank / xpNeededForRank) * 100))}%
                 </p>
-                <p className="text-xs text-[var(--text-faint)]">{formatNumber(xpToNext)} XP remaining</p>
+                <p className="text-xs text-aera-text-faint">
+                  {formatNumber(xpToNext)} XP remaining
+                </p>
               </div>
             </div>
-            <Progress value={xpInRank} max={xpNeededForRank} size={10} color="var(--accent)" />
-            <div className="flex items-center justify-between mt-3 text-xs text-[var(--text-faint)]">
+
+            <Progress
+              value={xpInRank}
+              max={xpNeededForRank}
+              size={10}
+              color="var(--aera-indigo-500)"
+            />
+            <div className="flex items-center justify-between mt-3 text-xs text-aera-text-faint">
               <span>{current.name}</span>
               <span>{next.name}</span>
             </div>
-          </motion.section>
+          </GlassCard>
 
-          {/* Weekly Activity */}
+          {/* Weekly Activity Section */}
           <motion.section
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.15 }}
+            transition={{ delay: 0.05 }}
           >
             <div className="flex items-center justify-between mb-4">
-              <h2 className="font-semibold text-[var(--text)]">Weekly Activity</h2>
-              <Button variant="ghost" size="sm" onClick={() => navigate('/xp')}>
+              <h2 className="font-semibold text-aera-text">Weekly Activity</h2>
+              <GlassButton variant="ghost" size="sm" onClick={() => navigate('/xp')}>
                 View details <ArrowRight size={14} />
-              </Button>
+              </GlassButton>
             </div>
-            <Card className="p-4">
-              <ActivityChart data={weeklyData} height={160} />
-            </Card>
+
+            <GlassCard className="p-5 pt-0" style={{ backdropBlur: '8px' }}>
+              <ActivityChart
+                data={weeklyData}
+                height={160}
+                color="var(--aera-indigo-500)"
+              />
+            </GlassCard>
           </motion.section>
 
-          {/* In Progress Skills */}
+          {/* In-Progress Skills Section */}
           {inProgressSkills.length > 0 && (
             <motion.section
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.2 }}
+              transition={{ delay: 0.1 }}
             >
               <div className="flex items-center justify-between mb-4">
-                <h2 className="font-semibold text-[var(--text)]">Continue Learning</h2>
-                <Button variant="ghost" size="sm" onClick={() => navigate('/skills')}>
+                <h2 className="font-semibold text-aera-text">Continue Learning</h2>
+                <GlassButton variant="ghost" size="sm" onClick={() => navigate('/skills')}>
                   View all <ArrowRight size={14} />
-                </Button>
+                </GlassButton>
               </div>
-              <div className="grid gap-4 sm:grid-cols-2">
+
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {inProgressSkills.map((skill, i) => (
                   <SkillProgressCard key={skill.id} skill={skill} index={i} />
                 ))}
@@ -194,18 +256,19 @@ export function Overview() {
             </motion.section>
           )}
 
-          {/* Recommended Skills */}
+          {/* Recommended Skills Section */}
           <motion.section
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.25 }}
+            transition={{ delay: 0.15 }}
           >
             <div className="flex items-center justify-between mb-4">
-              <h2 className="font-semibold text-[var(--text)]">Recommended for You</h2>
-              <Button variant="ghost" size="sm" onClick={() => navigate('/skills')}>
+              <h2 className="font-semibold text-aera-text">Recommended for You</h2>
+              <GlassButton variant="ghost" size="sm" onClick={() => navigate('/skills')}>
                 Browse all <ArrowRight size={14} />
-              </Button>
+              </GlassButton>
             </div>
+
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {recommendedSkills.map((skill, i) => (
                 <SkillCard key={skill.id} skill={skill} index={i} />
@@ -218,13 +281,13 @@ export function Overview() {
             <motion.section
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3 }}
+              transition={{ delay: 0.2 }}
             >
               <div className="flex items-center justify-between mb-4">
-                <h2 className="font-semibold text-[var(--text)]">Recently Watched</h2>
-                <Button variant="ghost" size="sm" onClick={() => navigate('/tutorials')}>
+                <h2 className="font-semibold text-aera-text">Recently Watched</h2>
+                <GlassButton variant="ghost" size="sm" onClick={() => navigate('/tutorials')}>
                   View all <ArrowRight size={14} />
-                </Button>
+                </GlassButton>
               </div>
               <div className="space-y-3">
                 {recentTutorials.map((t, i) => (
@@ -234,17 +297,17 @@ export function Overview() {
             </motion.section>
           )}
 
-          {/* Community Activity */}
+          {/* Community Activity Section */}
           <motion.section
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.35 }}
+            transition={{ delay: 0.25 }}
           >
             <div className="flex items-center justify-between mb-4">
-              <h2 className="font-semibold text-[var(--text)]">Community Activity</h2>
-              <Button variant="ghost" size="sm" onClick={() => navigate('/community')}>
+              <h2 className="font-semibold text-aera-text">Community Activity</h2>
+              <GlassButton variant="ghost" size="sm" onClick={() => navigate('/community')}>
                 View all <ArrowRight size={14} />
-              </Button>
+              </GlassButton>
             </div>
             <div className="space-y-3">
               {recentPosts.map((post, i) => (
@@ -254,50 +317,56 @@ export function Overview() {
           </motion.section>
         </div>
 
-        {/* Sidebar widgets */}
-        <div className="space-y-6">
+        {/* Sidebar Widgets */}
+        <div className="space-y-6 lg:w-80">
           {/* Rank Card */}
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
-            className="glass-strong rounded-xl p-5"
+            className="glass-card rounded-2xl p-6"
           >
             <div className="flex items-center justify-between mb-4">
               <div>
-                <p className="text-sm text-[var(--text-muted)]">Current Rank</p>
-                <h3 className="text-xl font-bold text-[var(--text)]">{current.name}</h3>
+                <p className="text-aera-text-muted text-sm">Current Rank</p>
+                <h3 className="text-xl font-bold text-aera-text">{current.name}</h3>
               </div>
-              <Badge variant="default" className="text-sm">{current.name}</Badge>
+              <Badge variant="pill" className="text-sm">
+                {current.name}
+              </Badge>
             </div>
+
             <div className="relative mx-auto mb-4" style={{ width: 120, height: 120 }}>
               <RadialChart
                 value={xpInRank}
                 max={xpNeededForRank}
                 size={120}
                 strokeWidth={8}
-                color="var(--accent)"
+                color="var(--aera-indigo-500)"
               >
                 <div className="text-center">
-                  <p className="text-2xl font-bold text-[var(--text)]">
+                  <p className="text-2xl font-bold text-aera-text">
                     {Math.min(100, Math.round((xpInRank / xpNeededForRank) * 100))}%
                   </p>
-                  <p className="text-xs text-[var(--text-faint)]">to next rank</p>
+                  <p className="text-xs text-aera-text-faint">to next rank</p>
                 </div>
               </RadialChart>
             </div>
-            <div className="space-y-2 text-sm">
-              <div className="flex justify-between text-[var(--text-muted)]">
+
+            <div className="space-y-2 text-sm text-aera-text-muted">
+              <div className="flex justify-between">
                 <span>XP in rank</span>
-                <span className="font-medium text-[var(--text)]">{formatNumber(xpInRank)} / {formatNumber(xpNeededForRank)}</span>
+                <span className="font-medium text-aera-text">
+                  {formatNumber(xpInRank)} / {formatNumber(xpNeededForRank)}
+                </span>
               </div>
-              <div className="flex justify-between text-[var(--text-muted)]">
+              <div className="flex justify-between">
                 <span>Total XP</span>
-                <span className="font-medium text-[var(--text)]">{formatNumber(xp)}</span>
+                <span className="font-medium text-aera-text">{formatNumber(xp)}</span>
               </div>
-              <div className="flex justify-between text-[var(--text-muted)]">
+              <div className="flex justify-between">
                 <span>Level</span>
-                <span className="font-medium text-[var(--text)]">{level}</span>
+                <span className="font-medium text-aera-text">{level}</span>
               </div>
             </div>
           </motion.div>
@@ -307,44 +376,61 @@ export function Overview() {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.15 }}
-            className="glass-strong rounded-xl p-5"
+            className="glass-card rounded-2xl p-6"
           >
-            <h3 className="font-semibold text-[var(--text)] mb-4">Recent Achievements</h3>
+            <h3 className="font-semibold text-aera-text mb-4">Recent Achievements</h3>
+
             <div className="space-y-3">
               {CURRENT_USER.achievements
                 .filter((a) => a.earned)
                 .slice(0, 4)
                 .map((a) => (
-                  <div key={a.id} className="flex items-center gap-3 p-3 glass rounded-lg">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent)]">
+                  <div
+                    key={a.id}
+                    className="flex items-center gap-3 rounded-lg p-3 bg-aera-surface-light-2 border border-aera-indigo-300/20"
+                  >
+                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-aera-indigo-100 text-aera-indigo-500">
                       <Star size={20} />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="font-medium text-[var(--text)]">{a.name}</p>
-                      <p className="text-xs text-[var(--text-faint)]">{a.description}</p>
+                      <p className="font-medium text-aera-text">{a.name}</p>
+                      <p className="text-xs text-aera-text-faint">{a.description}</p>
                     </div>
-                    <span className="text-xs text-[var(--text-faint)]">{timeAgo(a.earnedAt)}</span>
+                    <span className="text-xs text-aera-text-faint">
+                      {timeAgo(a.earnedAt)}
+                    </span>
                   </div>
                 ))}
+
               {CURRENT_USER.achievements
                 .filter((a) => !a.earned)
                 .slice(0, 2)
                 .map((a) => (
-                  <div key={a.id} className="flex items-center gap-3 p-3 glass rounded-lg opacity-50">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--glass-bg)] text-[var(--text-faint)]">
+                  <div
+                    key={a.id}
+                    className="flex items-center gap-3 rounded-lg p-3 bg-aera-surface-dark-2 border border-aera-indigo-300/20 opacity-70"
+                  >
+                    <div
+                      className="flex h-10 w-10 items-center justify-center rounded-lg bg-aera-surface-dark-3 text-aera-text-faint"
+                    >
                       <Star size={20} />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="font-medium text-[var(--text)]">{a.name}</p>
-                      <p className="text-xs text-[var(--text-faint)]">{a.description}</p>
+                      <p className="font-medium text-aera-text">{a.name}</p>
+                      <p className="text-xs text-aera-text-faint">{a.description}</p>
                     </div>
                     <Badge variant="subtle" className="text-xs">Locked</Badge>
                   </div>
                 ))}
             </div>
-            <Button variant="link" className="w-full mt-3" onClick={() => navigate('/xp')}>
+
+            <GlassButton
+              variant="link"
+              className="w-full mt-3 text-aera-indigo-500 hover:opacity-80 p-0"
+              onClick={() => navigate('/xp')}
+            >
               View all achievements <ArrowRight size={14} />
-            </Button>
+            </GlassButton>
           </motion.div>
 
           {/* Quick Actions */}
@@ -352,79 +438,105 @@ export function Overview() {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
-            className="glass-strong rounded-xl p-5"
+            className="glass-card rounded-2xl p-6"
           >
-            <h3 className="font-semibold text-[var(--text)] mb-4">Quick Actions</h3>
-            <div className="space-y-2">
-              <QuickAction
-                icon={<BookOpen size={18} />}
-                label="Start a new skill"
-                desc="Browse the skill catalog"
+            <h3 className="font-semibold text-aera-text mb-4">Quick Actions</h3>
+
+            <div className="space-y-3">
+              <GlassButton
+                variant="subtle"
+                className="w-full flex items-center gap-3 rounded-lg p-3 text-left hover:bg-aera-indigo-50/20 hover:text-aera-indigo-500 transition-colors"
                 onClick={() => navigate('/skills')}
-              />
-              <QuickAction
-                icon={<PlayCircle size={18} />}
-                label="Watch a tutorial"
-                desc="Explore video library"
+              >
+                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-aera-indigo-100 text-aera-indigo-500">
+                  <BookOpen size={18} />
+                </span>
+                <div>
+                  <p className="font-medium text-aera-text">Start a new skill</p>
+                  <p className="text-xs text-aera-text-faint">
+                    Browse the skill catalog
+                  </p>
+                </div>
+              </GlassButton>
+
+              <GlassButton
+                variant="subtle"
+                className="w-full flex items-center gap-3 rounded-lg p-3 text-left hover:bg-aera-indigo-50/20 hover:text-aera-indigo-500 transition-colors"
                 onClick={() => navigate('/tutorials')}
-              />
-              <QuickAction
-                icon={<Users size={18} />}
-                label="Join discussion"
-                desc="Community feed & chat"
+              >
+                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-aera-indigo-100 text-aera-indigo-500">
+                  <PlayCircle size={18} />
+                </span>
+                <div>
+                  <p className="font-medium text-aera-text">Watch a tutorial</p>
+                  <p className="text-xs text-aera-text-faint">
+                    Explore video library
+                  </p>
+                </div>
+              </GlassButton>
+
+              <GlassButton
+                variant="subtle"
+                className="w-full flex items-center gap-3 rounded-lg p-3 text-left hover:bg-aera-indigo-50/20 hover:text-aera-indigo-500 transition-colors"
                 onClick={() => navigate('/community')}
-              />
-              <QuickAction
-                icon={<Trophy size={18} />}
-                label="Check leaderboard"
-                desc="See where you rank"
+              >
+                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-aera-indigo-100 text-aera-indigo-500">
+                  <Users size={18} />
+                </span>
+                <div>
+                  <p className="font-medium text-aera-text">Join discussion</p>
+                  <p className="text-xs text-aera-text-faint">
+                    Community feed & chat
+                  </p>
+                </div>
+              </GlassButton>
+
+              <GlassButton
+                variant="subtle"
+                className="w-full flex items-center gap-3 rounded-lg p-3 text-left hover:bg-aera-indigo-50/20 hover:text-aera-indigo-500 transition-colors"
                 onClick={() => navigate('/xp')}
-              />
-              <QuickAction
-                icon={<PenTool size={18} />}
-                label="Creator Studio"
-                desc="Publish content & tools"
+              >
+                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-aera-indigo-100 text-aera-indigo-500">
+                  <Trophy size={18} />
+                </span>
+                <div>
+                  <p className="font-medium text-aera-text">Check leaderboard</p>
+                  <p className="text-xs text-aera-text-faint">
+                    See where you rank
+                  </p>
+                </div>
+              </GlassButton>
+
+              <GlassButton
+                variant="subtle"
+                className="w-full flex items-center gap-3 rounded-lg p-3 text-left hover:bg-aera-indigo-50/20 hover:text-aera-indigo-500 transition-colors"
                 onClick={() => navigate('/creator')}
-              />
+              >
+                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-aera-indigo-100 text-aera-indigo-500">
+                  <PenTool size={18} />
+                </span>
+                <div>
+                  <p className="font-medium text-aera-text">Creator Studio</p>
+                  <p className="text-xs text-aera-text-faint">
+                    Publish content & tools
+                  </p>
+                </div>
+              </GlassButton>
             </div>
           </motion.div>
         </div>
       </div>
-    </div>
+    </main>
   )
 }
 
-function StatCard({
-  label,
-  value,
-  icon,
-  trend,
-  badge,
+function SkillProgressCard({
+  skill,
+  index,
 }: {
-  label: string
-  value: string | number
-  icon: React.ReactNode
-  trend: string
-  badge?: React.ReactNode
+  skill: typeof SKILLS[0]
+  index: number
 }) {
-  return (
-    <Card className="p-4">
-      <div className="flex items-start justify-between">
-        <div>
-          <p className="text-sm text-[var(--text-muted)]">{label}</p>
-          <p className="mt-1 text-2xl font-bold text-[var(--text)]">{value}</p>
-          <p className="mt-1 text-xs text-[var(--text-faint)]">{trend}</p>
-        </div>
-        <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent)]">
-          {icon}
-        </div>
-      </div>
-      {badge && <div className="mt-3">{badge}</div>}
-    </Card>
-  )
-}
-
-function SkillProgressCard({ skill, index }: { skill: typeof SKILLS[0]; index: number }) {
   const { lessonProgress } = useAppStore()
   const progress = lessonProgress[skill.id] ?? []
   const total = skill.chapters.flatMap((c) => c.lessons).length
@@ -436,30 +548,36 @@ function SkillProgressCard({ skill, index }: { skill: typeof SKILLS[0]; index: n
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.05 * index }}
-      className="glass-strong rounded-xl p-4 group"
+      className="glass-card rounded-2xl p-4 group"
       onClick={() => window.location.href = `/skills/${skill.id}`}
     >
       <div className="flex items-start gap-3">
         <div
-          className="flex-shrink-0 flex h-12 w-12 items-center justify-center rounded-xl"
+          className="flex-shrink-0 flex h-10 w-10 items-center justify-center rounded-xl"
           style={{ background: skill.gradient }}
         >
           <span className="text-white text-xl">{skill.icon}</span>
         </div>
         <div className="flex-1 min-w-0">
-          <h4 className="font-semibold text-[var(--text)] truncate">{skill.title}</h4>
-          <p className="text-xs text-[var(--text-muted)] truncate">{skill.shortDescription}</p>
+          <h4 className="font-semibold text-aera-text truncate">{skill.title}</h4>
+          <p className="text-xs text-aera-text-muted truncate">
+            {skill.shortDescription}
+          </p>
           <div className="mt-3 space-y-1.5">
             <Progress value={progress.length} max={total} size={6} />
-            <div className="flex justify-between text-xs text-[var(--text-faint)]">
+            <div className="flex justify-between text-xs text-aera-text-faint">
               <span>{progress.length} / {total} lessons</span>
               <span>{pct}%</span>
             </div>
           </div>
           {nextLesson && (
-            <Button variant="ghost" size="sm" className="mt-2 w-full justify-start opacity-0 group-hover:opacity-100 transition-opacity">
+            <GlassButton
+              variant="ghost"
+              size="sm"
+              className="mt-2 w-full justify-start text-aera-text-muted hover:opacity-70 transition-opacity"
+            >
               Continue: {nextLesson.title} <ArrowRight size={12} />
-            </Button>
+            </GlassButton>
           )}
         </div>
       </div>
@@ -467,11 +585,16 @@ function SkillProgressCard({ skill, index }: { skill: typeof SKILLS[0]; index: n
   )
 }
 
-function SkillCard({ skill, index }: { skill: typeof SKILLS[0]; index: number }) {
+function SkillCard({
+  skill,
+  index,
+}: {
+  skill: typeof SKILLS[0]
+  index: number
+}) {
   const { lessonProgress } = useAppStore()
   const progress = lessonProgress[skill.id] ?? []
   const total = skill.chapters.flatMap((c) => c.lessons).length
-  const pct = total > 0 ? Math.round((progress.length / total) * 100) : 0
   const started = progress.length > 0
 
   return (
@@ -479,69 +602,102 @@ function SkillCard({ skill, index }: { skill: typeof SKILLS[0]; index: number })
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.05 * index }}
-      className="glass-strong rounded-xl overflow-hidden group"
+      className="glass-card rounded-2xl overflow-hidden group"
       onClick={() => window.location.href = `/skills/${skill.id}`}
     >
-      <div className="relative h-40">
-        <div className="absolute inset-0 bg-gradient-to-br" style={{ background: skill.gradient }} />
+      <div className="relative h-48">
+        <div
+          class="absolute inset-0 bg-gradient-to-br from-aera-indigo-600 to-aera-violet-500"
+        />
         {skill.featured && (
           <span className="absolute top-3 left-3">
             <Badge variant="default" className="text-xs">Featured</Badge>
           </span>
         )}
         {skill.trending && (
-          <span className="absolute top-3 right-3 flex items-center gap-1 text-white text-xs">
+          <span
+            className="absolute top-3 right-3 flex items-center gap-1 text-white text-xs"
+          >
             <TrendingUp size={10} /> Trending
           </span>
         )}
       </div>
-      <div className="p-4 space-y-3">
+
+      <div className="p-6 space-y-4">
         <div className="flex items-center gap-2">
           <div
-            className="flex h-8 w-8 items-center justify-center rounded-lg"
+            className="flex h-7 w-7 items-center justify-center rounded-lg"
             style={{ background: skill.gradient }}
           >
             <span className="text-white text-sm">{skill.icon}</span>
           </div>
           <div>
-            <h4 className="font-semibold text-[var(--text)] truncate">{skill.title}</h4>
-            <p className="text-xs text-[var(--text-faint)]">{skill.category}</p>
+            <h4 className="font-semibold text-aera-text truncate">
+              {skill.title}
+            </h4>
+            <p className="text-xs text-aera-text-muted">
+              {skill.category}
+            </p>
           </div>
         </div>
-        <p className="text-sm text-[var(--text-muted)] line-clamp-2">{skill.shortDescription}</p>
-        <div className="flex items-center gap-3 text-xs text-[var(--text-faint)]">
-          <span className="flex items-center gap-1"><Clock size={12} /> {skill.estimatedTime}</span>
-          <span className="flex items-center gap-1"><Zap size={12} /> +{skill.xpReward} XP</span>
+
+        <p className="text-sm text-aera-text-muted line-clamp-2">
+          {skill.shortDescription}
+        </p>
+
+        <div className="flex items-center gap-3 text-xs text-aera-text-faint">
+          <span className="flex items-center gap-1">
+            <Clock size={12} /> {skill.estimatedTime}
+          </span>
+          <span className="flex items-center gap-1">
+            <Zap size={12} /> +{skill.xpReward} XP
+          </span>
         </div>
+
         {started && (
           <Progress value={pct} max={100} size={4} className="mt-1" />
         )}
-        <div className="flex items-center justify-between pt-2 border-t border-[var(--glass-border)]">
+
+        <div className="flex items-center justify-between pt-2 border-t border-aera-indigo-300/20">
           <Avatar name={skill.creator.displayName} size={28} />
-          <Button size="sm" variant={started ? 'secondary' : 'primary'} className="w-[100px]">
+          <GlassButton
+            size="sm"
+            variant={started ? 'secondary' : 'primary'}
+            className="w-[120px]"
+          >
             {started ? 'Continue' : 'Start'}
-          </Button>
+          </GlassButton>
         </div>
       </div>
     </motion.article>
   )
 }
 
-function TutorialRow({ tutorial, index }: { tutorial: typeof TUTORIALS[0]; index: number }) {
+function TutorialRow({
+  tutorial,
+  index,
+}: {
+  tutorial: typeof TUTORIALS[0]
+  index: number
+}) {
   return (
     <motion.div
       initial={{ opacity: 0, x: -10 }}
       animate={{ opacity: 1, x: 0 }}
       transition={{ delay: 0.05 * index }}
-      className="glass-strong rounded-xl p-3 flex items-center gap-4 group"
+      className="glass-card rounded-2xl p-3 flex items-center gap-4 group"
       onClick={() => window.location.href = `/tutorials/${tutorial.id}`}
     >
       <div className="relative flex-shrink-0 w-24 h-14 rounded-lg overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-indigo-500 to-purple-600" />
+        <div
+          className="absolute inset-0 bg-gradient-to-br from-aera-indigo-500 to-aera-violet-500"
+        />
       </div>
       <div className="flex-1 min-w-0">
-        <h4 className="font-medium text-[var(--text)] truncate">{tutorial.title}</h4>
-        <p className="text-xs text-[var(--text-faint)] flex items-center gap-2">
+        <h4 className="font-medium text-aera-text truncate">
+          {tutorial.title}
+        </h4>
+        <p className="text-xs text-aera-text-muted flex items-center gap-2">
           <span>{tutorial.creator.displayName}</span>
           <span>•</span>
           <span>{tutorial.duration}</span>
@@ -549,52 +705,53 @@ function TutorialRow({ tutorial, index }: { tutorial: typeof TUTORIALS[0]; index
           <span>{tutorial.views.toLocaleString()} views</span>
         </p>
       </div>
-      <Button variant="ghost" size="icon" className="opacity-0 group-hover:opacity-100">
+      <GlassButton
+        variant="ghost"
+        size="icon"
+        className="opacity-0 group-hover:opacity-70 transition-opacity"
+      >
         <PlayCircle size={18} />
-      </Button>
+      </GlassButton>
     </motion.div>
   )
 }
 
-function CommunityPostRow({ post, index }: { post: typeof POSTS[0]; index: number }) {
+function CommunityPostRow({
+  post,
+  index,
+}: {
+  post: typeof POSTS[0]
+  index: number
+}) {
   return (
     <motion.div
       initial={{ opacity: 0, x: -10 }}
       animate={{ opacity: 1, x: 0 }}
       transition={{ delay: 0.05 * index }}
-      className="glass-strong rounded-xl p-4"
+      className="glass-card rounded-2xl p-4"
       onClick={() => window.location.href = `/community/post/${post.id}`}
     >
       <div className="flex items-start gap-3">
         <Avatar name={post.author.displayName} size={36} />
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
-            <p className="font-medium text-[var(--text)]">{post.author.displayName}</p>
-            <span className="text-xs text-[var(--text-faint)]">@{post.author.username}</span>
-            <span className="text-xs text-[var(--text-faint)]">{timeAgo(post.postedAt)}</span>
+            <p className="font-medium text-aera-text">
+              {post.author.displayName}
+            </p>
+            <span className="text-xs text-aera-text-muted">@{post.author.username}</span>
+            <span className="text-xs text-aera-text-faint">
+              {timeAgo(post.postedAt)}
+            </span>
           </div>
-          <p className="mt-1 text-sm text-[var(--text-muted)] line-clamp-2">{post.content}</p>
-          <div className="mt-2 flex items-center gap-4 text-xs text-[var(--text-faint)]">
+          <p className="mt-1 text-sm text-aera-text-muted line-clamp-2">
+            {post.content}
+          </p>
+          <div className="mt-2 flex items-center gap-4 text-xs text-aera-text-faint">
             <span className="flex items-center gap-1">❤️ {post.likes}</span>
             <span className="flex items-center gap-1">💬 {post.comments.length}</span>
           </div>
         </div>
       </div>
     </motion.div>
-  )
-}
-
-function QuickAction({ icon, label, desc, onClick }: { icon: React.ReactNode; label: string; desc: string; onClick: () => void }) {
-  return (
-    <button
-      onClick={onClick}
-      className="w-full flex items-center gap-3 rounded-lg p-3 text-left hover:bg-[var(--accent-soft)] transition-colors"
-    >
-      <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent)]">{icon}</span>
-      <div>
-        <p className="font-medium text-[var(--text)]">{label}</p>
-        <p className="text-xs text-[var(--text-faint)]">{desc}</p>
-      </div>
-    </button>
   )
 }

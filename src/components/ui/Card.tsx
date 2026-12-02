@@ -1,19 +1,44 @@
 import type { HTMLAttributes, ReactNode } from 'react'
 import { cn } from '@/utils/cn'
 
-interface CardProps extends HTMLAttributes<HTMLDivElement> {
+/**
+ * Premium Glass Card — liquid glass variant with subtle refraction
+ * Used throughout the application for elevated surfaces
+ */
+export function GlassCard({
+  className,
+  interactive = false,
+  shadow = 'md',
+  ...props
+}: {
+  className?: string
   interactive?: boolean
-}
+  shadow?: 'none' | 'sm' | 'md' | 'lg'
+  children: React.ReactNode
+}) {
+  const shadowMap: Record<string, string> = {
+    none: '0 0 0 1px var(--glass-border-strong), 0 1px 2px rgba(16,24,40,0.06)',
+    sm: '0 1px 2px rgba(16,24,40,0.06), 0 1px 3px rgba(16,24,40,0.1)',
+    md: '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
+    lg: '0 8px 32px rgba(0,0,0,0.12)',
+  }
 
-export function Card({ className, interactive, children, ...props }: CardProps) {
   return (
     <div
       className={cn(
-        'glass-strong rounded-xl',
+        'glass-card rounded-2xl',
         interactive &&
-          'cursor-pointer transition-transform duration-200 hover:-translate-y-0.5 hover:shadow-glass-lg',
+          'cursor-pointer transition-all duration-200 hover:-translate-y-0.5 hover:shadow-glass-lg',
+        shadow && `shadow-${shadow}`,
         className
       )}
+      style={{
+        background: 'var(--glass-card-subtle)',
+        border: '1px solid var(--glass-border-strong)',
+        ...(shadow === 'lg' && {
+          boxShadow: '0 8px 32px rgba(0,0,0,0.12)',
+        }),
+      }}
       {...props}
     >
       {children}
@@ -21,34 +46,68 @@ export function Card({ className, interactive, children, ...props }: CardProps) 
   )
 }
 
-export function CardHeader({ className, children, ...props }: HTMLAttributes<HTMLDivElement>) {
+/**
+ * CardHeader — enhanced with proper typography
+ */
+export function CardHeader({
+  className,
+  children,
+  ...props
+}: HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={cn('flex flex-col gap-1 p-5', className)} {...props}>
+    <div className={cn('flex flex-col gap-2 p-6', className)} {...props}>
       {children}
     </div>
   )
 }
 
-export function CardTitle({ className, children, ...props }: HTMLAttributes<HTMLHeadingElement>) {
+/**
+ * CardTitle — strong heading typography
+ */
+export function CardTitle({
+  className,
+  children,
+  ...props
+}: HTMLAttributes<HTMLHeadingElement>) {
   return (
-    <h3 className={cn('text-base font-semibold text-[var(--text)]', className)} {...props}>
+    <h3 className={cn('text-lg font-semibold text-aera-text', className)} {...props}>
       {children}
     </h3>
   )
 }
 
-export function CardDescription({ className, children, ...props }: HTMLAttributes<HTMLParagraphElement>) {
+/**
+ * CardDescription — muted body text
+ */
+export function CardDescription({
+  className,
+  children,
+  ...props
+}: HTMLAttributes<HTMLParagraphElement>) {
   return (
-    <p className={cn('text-sm text-[var(--text-muted)]', className)} {...props}>
+    <p className={cn('text-sm text-aera-text-muted', className)} {...props}>
       {children}
     </p>
   )
 }
 
-export function CardContent({ className, children, ...props }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn('p-5 pt-0', className)} {...props}>{children}</div>
+/**
+ * CardContent — padded content area
+ */
+export function CardContent({
+  className,
+  children,
+  ...props
+}: HTMLAttributes<HTMLDivElement>) {
+  return <div className={cn('p-6 pt-0', className)} {...props}>{children}</div>
 }
 
-export function CardAction({ children }: { children: ReactNode }) {
-  return <div className="p-3">{children}</div>
+/**
+ * CardAction — action area at the bottom of a card
+ */
+export function CardAction({
+  className,
+  children,
+}: { className?: string; children: React.ReactNode }) {
+  return <div className={cn('p-6', className)}>{children}</div>
 }

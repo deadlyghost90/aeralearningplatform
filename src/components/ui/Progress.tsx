@@ -15,12 +15,12 @@ export function Progress({
   className,
   size = 8,
   showLabel = false,
-  color = 'var(--accent)',
+  color = 'var(--aera-indigo-500)',
 }: ProgressProps) {
   const pct = Math.min(100, Math.max(0, (value / max) * 100))
   return (
     <div
-      className={cn('w-full overflow-hidden rounded-full bg-[var(--glass-bg)]', className)}
+      className={cn('w-full overflow-hidden rounded-full bg-aera-surface-light-2', className)}
       style={{ height: size }}
       role="progressbar"
       aria-valuenow={pct}
@@ -28,8 +28,8 @@ export function Progress({
       aria-valuemax={100}
     >
       <div
-        className="h-full rounded-full transition-[width] duration-500 ease-out"
-        style={{ width: `${pct}%`, background: color }}
+        className={cn('h-full rounded-full transition-[width] duration-500 ease-out', `bg-${color}`)}
+        style={{ width: `${pct}%` }}
       />
       {showLabel && (
         <span className="sr-only">{Math.round(pct)}%</span>
@@ -38,19 +38,25 @@ export function Progress({
   )
 }
 
+interface RadialProgressProps {
+  value: number
+  max?: number
+  size?: number
+  stroke?: number
+  children?: React.ReactNode
+  color?: string
+  trackColor?: string
+}
+
 export function RadialProgress({
   value,
   max = 100,
   size = 120,
   stroke = 10,
   children,
-}: {
-  value: number
-  max?: number
-  size?: number
-  stroke?: number
-  children?: React.ReactNode
-}) {
+  color = 'var(--aera-indigo-500)',
+  trackColor = 'var(--aera-glass-subtle)',
+}: RadialProgressProps) {
   const pct = Math.min(100, Math.max(0, (value / max) * 100))
   const r = (size - stroke) / 2
   const c = 2 * Math.PI * r
@@ -58,13 +64,13 @@ export function RadialProgress({
   return (
     <div className="relative inline-flex items-center justify-center" style={{ width: size, height: size }}>
       <svg width={size} height={size} className="-rotate-90">
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--glass-bg)" strokeWidth={stroke} />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={trackColor} strokeWidth={stroke} />
         <circle
           cx={size / 2}
           cy={size / 2}
           r={r}
           fill="none"
-          stroke="var(--accent)"
+          stroke={color}
           strokeWidth={stroke}
           strokeLinecap="round"
           strokeDasharray={c}
