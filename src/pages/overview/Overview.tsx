@@ -10,7 +10,6 @@ import {
   GlassPanel,
   GlassCard,
   GlassButton,
-  GlassPanel,
   CardHeader,
   CardTitle,
   CardDescription,
@@ -74,7 +73,7 @@ export function Overview() {
   const recentPosts = POSTS.filter((p) => !p.isAnnouncement).slice(0, 3)
 
   return (
-    <main className="min-h-screen bg-aera-surface-dark text-aera-text">
+    <main className="min-h-screen bg-aera-surface-dark text-aera-text antialiased">
       <Ambient />
 
       {/* Header with Glass Panel */}
@@ -86,6 +85,7 @@ export function Overview() {
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
+            transition={{ type: 'spring', stiffness: 200, damping: 20 }}
             className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
           >
             <div>
@@ -115,12 +115,17 @@ export function Overview() {
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0, duration: 0.6 }}
+        transition={{ type: 'spring', stiffness: 300, damping: 30, delay: 0.1 }}
         className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 my-6"
       >
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {/* Total XP Card */}
-          <GlassCard interactive shadow="sm" onClick={() => navigate('/xp')}>
+          <GlassCard
+            interactive
+            shadow="sm"
+            elevation
+            onClick={() => navigate('/xp')}
+          >
             <div className="flex items-start justify-between">
               <div>
                 <p className="text-aera-text-muted text-sm">Total XP</p>
@@ -133,7 +138,12 @@ export function Overview() {
           </GlassCard>
 
           {/* Current Rank Card */}
-          <GlassCard interactive shadow="sm" onClick={() => navigate('/xp')}>
+          <GlassCard
+            interactive
+            shadow="sm"
+            elevation
+            onClick={() => navigate('/xp')}
+          >
             <div className="flex items-start justify-between">
               <div>
                 <p className="text-aera-text-muted text-sm">Current Rank</p>
@@ -146,7 +156,12 @@ export function Overview() {
           </GlassCard>
 
           {/* Learning Streak Card */}
-          <GlassCard interactive shadow="sm" onClick={() => navigate('/overview')}>
+          <GlassCard
+            interactive
+            shadow="sm"
+            elevation
+            onClick={() => navigate('/overview')}
+          >
             <div className="flex items-start justify-between">
               <div>
                 <p className="text-aera-text-muted text-sm">Learning Streak</p>
@@ -161,7 +176,12 @@ export function Overview() {
           </GlassCard>
 
           {/* Skills Completed Card */}
-          <GlassCard interactive shadow="sm" onClick={() => navigate('/skills')}>
+          <GlassCard
+            interactive
+            shadow="sm"
+            elevation
+            onClick={() => navigate('/skills')}
+          >
             <div className="flex items-start justify-between">
               <div>
                 <p className="text-aera-text-muted text-sm">Skills Completed</p>
@@ -182,7 +202,7 @@ export function Overview() {
         <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
 
           {/* XP Progress Section */}
-          <GlassCard shadow="lg" className="p-6">
+          <GlassCard shadow="lg" elevation className="p-6">
             <div className="flex items-center justify-between mb-4">
               <div>
                 <h2 className="font-semibold text-aera-text">Progress to {next.name}</h2>
@@ -216,7 +236,7 @@ export function Overview() {
           <motion.section
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.05 }}
+            transition={{ type: 'spring', stiffness: 200, damping: 20, delay: 0.05 }}
           >
             <div className="flex items-center justify-between mb-4">
               <h2 className="font-semibold text-aera-text">Weekly Activity</h2>
@@ -239,7 +259,7 @@ export function Overview() {
             <motion.section
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.1 }}
+              transition={{ type: 'spring', stiffness: 200, damping: 20, delay: 0.1 }}
             >
               <div className="flex items-center justify-between mb-4">
                 <h2 className="font-semibold text-aera-text">Continue Learning</h2>
@@ -260,7 +280,7 @@ export function Overview() {
           <motion.section
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.15 }}
+            transition={{ type: 'spring', stiffness: 200, damping: 20, delay: 0.15 }}
           >
             <div className="flex items-center justify-between mb-4">
               <h2 className="font-semibold text-aera-text">Recommended for You</h2>
@@ -281,7 +301,7 @@ export function Overview() {
             <motion.section
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.2 }}
+              transition={{ type: 'spring', stiffness: 200, damping: 20, delay: 0.2 }}
             >
               <div className="flex items-center justify-between mb-4">
                 <h2 className="font-semibold text-aera-text">Recently Watched</h2>
@@ -301,7 +321,7 @@ export function Overview() {
           <motion.section
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.25 }}
+            transition={{ type: 'spring', stiffness: 200, damping: 20, delay: 0.25 }}
           >
             <div className="flex items-center justify-between mb-4">
               <h2 className="font-semibold text-aera-text">Community Activity</h2>
@@ -319,11 +339,12 @@ export function Overview() {
 
         {/* Sidebar Widgets */}
         <div className="space-y-6 lg:w-80">
+
           {/* Rank Card */}
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
+            transition={{ type: 'spring', stiffness: 200, damping: 20, delay: 0.1 }}
             className="glass-card rounded-2xl p-6"
           >
             <div className="flex items-center justify-between mb-4">
@@ -375,7 +396,7 @@ export function Overview() {
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.15 }}
+            transition={{ type: 'spring', stiffness: 200, damping: 20, delay: 0.15 }}
             className="glass-card rounded-2xl p-6"
           >
             <h3 className="font-semibold text-aera-text mb-4">Recent Achievements</h3>
@@ -437,7 +458,7 @@ export function Overview() {
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
+            transition={{ type: 'spring', stiffness: 200, damping: 20, delay: 0.2 }}
             className="glass-card rounded-2xl p-6"
           >
             <h3 className="font-semibold text-aera-text mb-4">Quick Actions</h3>
@@ -547,7 +568,7 @@ function SkillProgressCard({
     <motion.article
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.05 * index }}
+      transition={{ type: 'spring', stiffness: 200, damping: 20, delay: 0.05 * index }}
       className="glass-card rounded-2xl p-4 group"
       onClick={() => window.location.href = `/skills/${skill.id}`}
     >
@@ -601,7 +622,7 @@ function SkillCard({
     <motion.article
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.05 * index }}
+      transition={{ type: 'spring', stiffness: 200, damping: 20, delay: 0.05 * index }}
       className="glass-card rounded-2xl overflow-hidden group"
       onClick={() => window.location.href = `/skills/${skill.id}`}
     >
@@ -684,7 +705,7 @@ function TutorialRow({
     <motion.div
       initial={{ opacity: 0, x: -10 }}
       animate={{ opacity: 1, x: 0 }}
-      transition={{ delay: 0.05 * index }}
+      transition={{ type: 'spring', stiffness: 200, damping: 20, delay: 0.05 * index }}
       className="glass-card rounded-2xl p-3 flex items-center gap-4 group"
       onClick={() => window.location.href = `/tutorials/${tutorial.id}`}
     >
@@ -727,7 +748,7 @@ function CommunityPostRow({
     <motion.div
       initial={{ opacity: 0, x: -10 }}
       animate={{ opacity: 1, x: 0 }}
-      transition={{ delay: 0.05 * index }}
+      transition={{ type: 'spring', stiffness: 200, damping: 20, delay: 0.05 * index }}
       className="glass-card rounded-2xl p-4"
       onClick={() => window.location.href = `/community/post/${post.id}`}
     >

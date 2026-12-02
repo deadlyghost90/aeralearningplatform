@@ -28,7 +28,10 @@ export function Progress({
       aria-valuemax={100}
     >
       <div
-        className={cn('h-full rounded-full transition-[width] duration-500 ease-out', `bg-${color}`)}
+        className={cn(
+          'h-full rounded-full transition-[width] duration-500 ease-out bg-gradient-to-r from-aera-indigo-500 to-aera-violet-500',
+          `bg-[${color}]`
+        )}
         style={{ width: `${pct}%` }}
       />
       {showLabel && (
@@ -75,10 +78,13 @@ export function RadialProgress({
           strokeLinecap="round"
           strokeDasharray={c}
           strokeDashoffset={offset}
-          style={{ transition: 'stroke-dashoffset 0.6s ease-out' }}
+          style={{ transition: 'stroke-dashoffset 0.8s cubic-bezier(0.4, 0, 0.2, 1)' }}
         />
       </svg>
-      <div className="absolute inset-0 flex flex-col items-center justify-center">{children}</div>
+      <div className="absolute inset-0 flex flex-col items-center justify-center">
+        {children}
+        <div className="text-xs text-aera-text-faint">{Math.round(pct)}%</div>
+      </div>
     </div>
   )
 }

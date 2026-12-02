@@ -16,7 +16,7 @@ export const tokens = {
       200: '#c4ccff',
       300: '#9ba6ff',
       400: '#7583fb',
-      500: '#5b5ff0',  // Primary brand accent
+      500: '#5b5ff0', // Primary brand accent
       600: '#4b45d9',
       700: '#3f3aad',
       800: '#37338c',
@@ -134,6 +134,10 @@ export const tokens = {
     // Border
     border: '1px solid var(--glass-border)',
     'border-strong': '1px solid var(--glass-border-strong)',
+
+    // Elevation
+    elevation: '0 1px 2px rgba(0,0,0,0.05), 0 4px 12px rgba(0,0,0,0.05)',
+    'elevation-lg': '0 8px 32px rgba(0,0,0,0.12)',
   },
 
   // Animation Timing
@@ -142,6 +146,7 @@ export const tokens = {
     'normal': '0.3s cubic-bezier(0.4, 0, 0.2, 1)',
     'slow': '0.5s cubic-bezier(0.4, 0, 0.2, 1)',
     'spring': 'cubic-bezier(0.34, 1.56, 0.64, 1)',
+    'bounce': 'cubic-bezier(0.34, 1.56, 0.64, 1)',
   },
 
   // Z-index layers
@@ -215,6 +220,12 @@ html.light {
   --aera-surface-light: #f6f7fa;
   --aera-surface-light-2: #ffffff;
   --aera-surface-light-3: #eef0f5;
+}
+
+/* Glass elevation */
+.glass-elevated {
+  --glass-elevation: 0 1px 2px rgba(0,0,0,0.05), 0 4px 12px rgba(0,0,0,0.05);
+  --glass-elevation-lg: 0 8px 32px rgba(0,0,0,0.12);
 }
 `
 

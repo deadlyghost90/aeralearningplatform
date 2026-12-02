@@ -22,10 +22,10 @@ export function Ambient() {
           height: '320px',
           background:
             'radial-gradient(circle at 30% 20%, var(--aera-indigo-500) 0%, var(--aera-indigo-100) 70%, transparent 100%)',
-          opacity: 0.4,
+          opacity: 0.35,
         }}
         animate={{ scale: [1, 1.05, 1], x: [0, 20, 0], y: [0, -10, 0] }}
-        transition={{ duration: 20, repeat: Infinity, ease: 'easeInOut' }}
+        transition={{ duration: 22, repeat: Infinity, ease: 'easeInOut' }}
       />
       {/* Subtle floating orb — bottom right */}
       <motion.div
@@ -38,7 +38,7 @@ export function Ambient() {
           opacity: 0.3,
         }}
         animate={{ scale: [1, 1.1, 1], x: [0, -20, 0], y: [0, 20, 0] }}
-        transition={{ duration: 24, repeat: Infinity, ease: 'easeInOut', delay: 2 }}
+        transition={{ duration: 26, repeat: Infinity, ease: 'easeInOut', delay: 2 }}
       />
       {/* Subtle gradient glow at center */}
       <motion.div
@@ -51,7 +51,20 @@ export function Ambient() {
           opacity: 0.25,
         }}
         animate={{ scale: [1, 1.03, 1] }}
-        transition={{ duration: 18, repeat: Infinity, ease: 'easeInOut' }}
+        transition={{ duration: 20, repeat: Infinity, ease: 'easeInOut' }}
+      />
+      {/* Subtle accent orb — subtle pulsing */}
+      <motion.div
+        className="absolute -bottom-10 -left-10 rounded-full blur-[60px]"
+        style={{
+          width: '200px',
+          height: '200px',
+          background:
+            'radial-gradient(circle at 50% 50%, var(--aera-indigo-500)/15 0%, transparent 70%)',
+          opacity: 0.2,
+        }}
+        animate={{ opacity: [0.15, 0.25, 0.15], scale: [0.95, 1, 0.95] }}
+        transition={{ duration: 16, repeat: Infinity, ease: 'easeInOut' }}
       />
     </div>
   )

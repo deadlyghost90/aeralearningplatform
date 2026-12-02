@@ -18,8 +18,6 @@ export default {
       },
       boxShadow: {
         ...designTokens.boxShadow,
-      },
-      backdropBlur: {
         ...designTokens.liquidGlass,
       },
       keyframes: {

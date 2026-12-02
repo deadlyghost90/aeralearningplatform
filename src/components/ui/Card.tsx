@@ -9,12 +9,16 @@ export function GlassCard({
   className,
   interactive = false,
   shadow = 'md',
+  elevation = true,
+  rounded = true,
   ...props
 }: {
   className?: string
   interactive?: boolean
   shadow?: 'none' | 'sm' | 'md' | 'lg'
-  children: React.ReactNode
+  elevation?: boolean
+  rounded?: 'sm' | 'md' | 'lg' | 'xl' | 'full'
+  children: ReactNode
 }) {
   const shadowMap: Record<string, string> = {
     none: '0 0 0 1px var(--glass-border-strong), 0 1px 2px rgba(16,24,40,0.06)',
@@ -23,10 +27,20 @@ export function GlassCard({
     lg: '0 8px 32px rgba(0,0,0,0.12)',
   }
 
+  const radiusMap: Record<string, string> = {
+    sm: '8px',
+    md: '12px',
+    lg: '16px',
+    xl: '24px',
+    full: '9999px',
+  }
+
+  const radius = radiusMap[rounded] ?? '16px'
+
   return (
     <div
       className={cn(
-        'glass-card rounded-2xl',
+        'glass-card rounded-[__radius__]'.replace('__radius__', radius),
         interactive &&
           'cursor-pointer transition-all duration-200 hover:-translate-y-0.5 hover:shadow-glass-lg',
         shadow && `shadow-${shadow}`,
@@ -35,8 +49,13 @@ export function GlassCard({
       style={{
         background: 'var(--glass-card-subtle)',
         border: '1px solid var(--glass-border-strong)',
+        borderRadius: radius,
         ...(shadow === 'lg' && {
           boxShadow: '0 8px 32px rgba(0,0,0,0.12)',
+        }),
+        ...(elevation && {
+          // Premium elevation with inner shadow for glass effect
+          boxShadow: 'var(--glass-elevation, 0 1px 2px rgba(0,0,0,0.05), 0 4px 12px rgba(0,0,0,0.05))',
         }),
       }}
       {...props}
@@ -108,6 +127,6 @@ export function CardContent({
 export function CardAction({
   className,
   children,
-}: { className?: string; children: React.ReactNode }) {
+}: { className?: string; children: ReactNode }) {
   return <div className={cn('p-6', className)}>{children}</div>
 }
