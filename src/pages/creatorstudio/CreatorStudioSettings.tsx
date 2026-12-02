@@ -1,243 +1,302 @@
 import { motion } from 'framer-motion'
-import { useAppStore } from '@/features/state/AppStore'
-import { useAuth, auth, db } from '@/services/firebase'
-import {
-  GlassPanel,
-  GlassCard,
-  GlassButton,
-  Progress,
-  Badge
-} from '@/components/ui'
-import {
-  Shield,
-  Globe,
-  Lock,
-  Mail,
-  Settings as SettingsIcon,
-  Twitter,
-  LinkedIn,
-  Instagram,
-  Facebook,
-  Palette,
-  Image,
-  File,
-} from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
+import { useState } from 'react'
+import { Input } from '@/components/ui/input'
+import { Select, SelectItem } from '@/components/ui/select'
+import { Button } from '@/components/ui/button'
+import { cn } from '@/utils/cn'
+import { Badge } from '@/components/ui/badge'
+import { ArrowRight } from 'lucide-react'
 
-export function CreatorStudioSettings({ navigate }) {
-  const { currentUser } = useAppStore()
-  const [showPassword, setShowPassword] = React.useState(false)
-  const [theme, setTheme] = React.useState<'light' | 'dark'>('light')
+export function CreatorStudioSettings() {
+  const navigate = useNavigate()
 
-  // Check current theme from html class
-  React.useEffect(() => {
-    const htmlClass = document.documentElement.className
-    if (htmlClass.includes('dark')) {
-      setTheme('dark')
-    } else {
-      setTheme('light')
-    }
-  }, [])
+  const [profile, setProfile] = useState({
+    displayName: '',
+    username: '',
+    email: '',
+    bio: '',
+    avatar: '',
+  })
 
-  const toggleTheme = () => {
-    setTheme(prev => prev === 'light' ? 'dark' : 'light')
-    const html = document.documentElement
-    if (theme === 'light') {
-      html.classList.add('dark')
-      html.classList.remove('light')
-    } else {
-      html.classList.remove('dark')
-      html.classList.add('light')
-    }
+  const [settings, setSettings] = useState({
+    notifications: true,
+    darkMode: 'system',
+    twoFactor: false,
+    newsletter: true,
+  })
+
+  const handleSave = () => {
+    // Save profile settings
+    console.log('Profile saved:', profile)
+  }
+
+  const handlePasswordChange = () => {
+    // Open password change modal
   }
 
   return (
-    <GlassCard shadow="lg" elevation className="p-6">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ type: 'spring', stiffness: 200, damping: 20 }}
-        className="grid grid-cols-1 gap-6"
-      >
-
-        {/* Account Information */}
-        <GlassPanel
-          blur="md"
-          className="p-5 border border-[var(--glass-border)]"
-          style={{ border: '1px solid var(--glass-border)' }}
-        >
-          <h2 className="font-semibold text-aera-text mb-4">Account Information</h2>
-
-          <div className="grid grid-cols-2 gap-4">
+    <main className="min-h-screen bg-[var(--bg)] text-[var(--text)] antialiased">
+      {/* Header */}
+      <header className="py-8 lg:py-12 border-b border-[var(--glass-border)]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ type: 'spring', stiffness: 200, damping: 20 }}
+            className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
+          >
             <div>
-              <p className="text-sm text-aera-text-muted">Email</p>
-              <p className="text-aera-text font-medium">{currentUser?.email || 'creator@aera.example'}</p>
+              <h1 className="text-3xl font-extrabold tracking-tight">
+                Settings
+              </h1>
+              <p className="mt-2 text-[var(--text-muted)]">
+                Adjust your account and preferences
+              </p>
             </div>
-            <div>
-              <p className="text-sm text-aera-text-muted">Member Since</p>
-              <p className="text-aera-text font-medium">January 2024</p>
-            </div>
-            <div>
-              <p className="text-sm text-aera-text-muted">Account Status</p>
-              <p className="text-emerald-500 font-medium">Active</p>
-            </div>
-          </div>
-        </GlassPanel>
 
-        {/* Security Settings */}
-        <GlassPanel
-          blur="md"
-          className="p-5 border border-[var(--glass-border)]"
-          style={{ border: '1px solid var(--glass-border)' }}
-        >
-          <h2 className="font-semibold text-aera-text mb-4">Security</h2>
-
-          <div className="space-y-4">
-            <button
-              className="w-full justify-start text-left text-aera-text-muted hover:text-aera-text transition-colors rounded-lg p-3 glass"
-              onClick={() => navigate('/app/creator/studio/settings/security')}
+            <motion.button
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ type: 'spring', delay: 0.05 }}
+              className="glass-strong rounded-xl px-4 py-2 text-sm font-medium transition-all duration-300"
+              onClick={() => navigate('/creator/overview')}
             >
-              <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-aera-surface-light-2 text-aera-indigo-500">
-                  <Shield size={18} />
-                </div>
-                <div>
-                  <p className="font-medium">Change Password</p>
-                  <p className="text-xs text-aera-text-faint">Update your account password</p>
-                </div>
-                <ArrowRight size={16} className="text-aera-indigo-500/60 ml-2" />
-              </div>
-            </button>
+              Back to Overview
+            </motion.button>
+          </motion.div>
+        </div>
+      </header>
 
-            <button
-              className="w-full justify-start text-left text-aera-text-muted hover:text-aera-text transition-colors rounded-lg p-3 glass"
-              onClick={() => navigate('/app/creator/studio/settings/connections')}
-            >
-              <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-aera-surface-light-2 text-aera-indigo-500">
-                  <Globe size={18} />
-                </div>
-                <div>
-                  <p className="font-medium">Connected Accounts</p>
-                  <p className="text-xs text-aera-text-faint">Google, Apple, Email</p>
-                </div>
-                <ArrowRight size={16} className="text-aera-indigo-500/60 ml-2" />
-              </div>
-            </button>
+      {/* Main Content */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ type: 'spring', stiffness: 200, damping: 20, delay: 0.1 }}
+          className="grid gap-6 lg:grid-cols-[1fr_360px]"
+        >
 
-            <div className="glass-strong rounded-lg p-4 border border-[var(--glass-border)]">
-              <h3 className="font-medium text-aera-text mb-3">Two-Factor Authentication</h3>
-              <p className="text-aera-text-faint text-sm">Add an extra layer of security to your account</p>
-              <div className="flex items-center gap-3">
-                <input
-                  type="checkbox"
-                  checked={true}
-                  className="rounded-border w-5 h-5"
+          {/* Profile Section */}
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ type: 'spring', stiffness: 200, damping: 20, delay: 0.05 }}
+            className="glass-strong rounded-2xl p-6 border border-[var(--glass-border)]"
+          >
+            <h2 className="font-semibold text-[var(--text)] mb-4">Profile</h2>
+
+            <form className="space-y-6">
+              <div>
+                <label className="block text-sm font-medium text-[var(--text)] mb-1.5">
+                  Display Name
+                </label>
+                <Input
+                  value={profile.displayName}
+                  onChange={(e) =>
+                    setProfile((p) => ({ ...p, displayName: e.target.value }))
+                  }
+                  placeholder="Your full name"
+                  className={cn(
+                    'w-full h-12 pl-4 pr-4 rounded-xl bg-[var(--glass-bg)] border border-[var(--glass-border)] text-[var(--text)] placeholder-[var(--text-faint)] focus:border-[var(--accent)] focus:outline-none focus:ring-2 focus-ring-[var(--accent)]/30 transition-colors',
+                    'text-sm'
+                  )}
                 />
-                <span className="text-aera-text">Enable 2FA</span>
               </div>
-              <p className="text-xs text-aera-text-faint mt-2">Requires authentication app</p>
-            </div>
-          </div>
-        </GlassPanel>
 
-        {/* Notification Preferences */}
-        <GlassPanel
-          blur="md"
-          className="p-5 border border-[var(--glass-border)]"
-          style={{ border: '1px solid var(--glass-border)' }}
-        >
-          <h2 className="font-semibold text-aera-text mb-4">Notification Preferences</h2>
+              <div>
+                <label className="block text-sm font-medium text-[var(--text)] mb-1.5">
+                  Username
+                </label>
+                <Input
+                  value={profile.username}
+                  onChange={(e =>
+                    setProfile((p) => ({ ...p, username: e.target.value }))
+                  )}
+                  placeholder="@your-username"
+                  className={cn(
+                    'w-full h-12 pl-4 pr-4 rounded-xl bg-[var(--glass-bg)] border border-[var(--glass-border)] text-[var(--text)] placeholder-[var(--text-faint)] focus:border-[var(--accent)] focus:outline-none focus:ring-2 focus-ring-[var(--accent)]/30 transition-colors',
+                    'text-sm'
+                  )}
+                />
+                <p className="text-xs text-[var(--text-muted)]">
+                  Used for your profile URL and mentions
+                </p>
+              </div>
 
-          <div className="space-y-3">
-            <label className="flex items-center gap-3 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={true}
-                className="rounded-border w-5 h-5"
-                onChange={(e) => console.log('Email notifications:', e.target.checked)}
-              />
-              <span className="text-aera-text flex-1">Course enrollments</span>
-              <GlassButton
-                variant="ghost"
-                size="sm"
-                className="ml-3 text-aera-indigo-500 text-sm"
-                onClick={() => navigate('/app/creator/studio/settings/notifications')}
+              <div>
+                <label className="block text-sm font-medium text-[var(--text)] mb-1.5">
+                  Bio
+                </label>
+                <Input
+                  value={profile.bio}
+                  onChange={(e =>
+                    setProfile((p) => ({ ...p, bio: e.target.value }))
+                  )}
+                  placeholder="Tell people who you are and what you do"
+                  className={cn(
+                    'w-full h-12 pl-4 pr-4 rounded-xl bg-[var(--glass-bg)] border border-[var(--glass-border)] text-[var(--text)] placeholder-[var(--text-faint)] focus:border-[var(--accent)] focus:outline-none focus:ring-2 focus-ring-[var(--accent)]/30 transition-colors resize-y',
+                    'text-sm'
+                  )}
+                />
+              </div>
+
+              <motion.button
+                variant="primary"
+                className="w-full glass-strong rounded-xl px-4 py-3 text-sm font-medium transition-all duration-300"
+                onClick={handleSave}
               >
-                Customize
-              </GlassButton>
-            </label>
+                Save Profile Changes
+              </motion.button>
+            </form>
+          </motion.div>
 
-            <label className="flex items-center gap-3 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={true}
-                className="rounded-border w-5 h-5"
-              />
-              <span className="text-aera-text flex-1">New student messages</span>
-            </label>
+          {/* Preferences Section */}
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ type: 'spring', stiffness: 200, damping: 20, delay: 0.1 }}
+            className="glass-strong rounded-2xl p-6 border border-[var(--glass-border)]"
+          >
+            <h2 className="font-semibold text-[var(--text)] mb-4">Preferences</h2>
 
-            <label className="flex items-center gap-3 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={true}
-                className="rounded-border w-5 h-5"
-              />
-              <span className="text-aera-text flex-1">Weekly summary</span>
-            </label>
+            <form className="space-y-5">
+              <div>
+                <label className="flex items-center gap-3 text-[var(--text)]">
+                  <input
+                    type="checkbox"
+                    checked={settings.notifications}
+                    onChange={(e =>
+                      setSettings((s) => ({ ...s, notifications: e.target.checked }))
+                    )}
+                    className="rounded border-[var(--glass-border)] focus:ring-[var(--accent)]"
+                  />
+                  <span>Email notifications</span>
+                </label>
+              </div>
 
-            <label className="flex items-center gap-3 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={true}
-                className="rounded-border w-5 h-5"
-              />
-              <span className="text-aera-text flex-1">Payment alerts</span>
-            </label>
-          </div>
-        </GlassPanel>
+              <div>
+                <label className="flex items-center gap-3 text-[var(--text)]">
+                  <input
+                    type="checkbox"
+                    checked={settings.newsletter}
+                    onChange={(e =>
+                      setSettings((s) => ({ ...s, newsletter: e.target }))
+                    )}
+                    className="rounded border-[var(--glass-border)] focus:ring-[var(--accent)]"
+                  />
+                  <span>Newsletter subscription</span>
+                </label>
+              </div>
 
-        {/* Connected Accounts */}
-        <GlassPanel
-          blur="md"
-          className="p-5 border border-[var(--glass-border)]"
-          style={{ border: '1px solid var(--glass-border)' }}
-        >
-          <h2 className="font-semibold text-aera-text mb-4">Connected Accounts</h2>
+              <div>
+                <label className="flex items-center gap-3 text-[var(--text)]">
+                  <input
+                    type="checkbox"
+                    disabled
+                    className="rounded border-[var(--glass-border)] focus:ring-[var(--accent)]"
+                  />
+                  <span>Two-factor authentication</span>
+                </label>
+                <p className="text-xs text-[var(--text-muted)]">
+                  Currently disabled on this plan
+                </p>
+              </div>
 
-          <div className="grid grid-cols-3 gap-3">
-            <GlassButton
-              variant="subtle"
-              className="w-full rounded-lg p-3 text-left hover:bg-[var(--glass-bg)] transition-colors"
-              onClick={() => window.open('https://accounts.google.com', '_blank')}
-              aria-label="Connect Google"
-            >
-              <Google size={18} className="mr-2 align-middle" /> Google
-              <p className="text-xs text-aera-text-faint mt-1">Connect Google account</p>
-            </GlassButton>
+              <div>
+                <label className="flex items-center gap-3 text-[var(--text)]">
+                  <select
+                    value={settings.darkMode}
+                    onChange={(e =>
+                      setSettings((s) => ({ ...s, darkMode: e.target.value as any }))
+                    )}
+                    className={cn(
+                      'w-full rounded-xl bg-[var(--glass-bg)] border border-[var(--glass-border)] text-[var(--text)] py-2 px-4 focus:outline-none focus:ring-2 focus-ring-[var(--accent)]/30',
+                      'text-sm'
+                    )}
+                  >
+                    <option value="system">System default</option>
+                    <option value="light">Light mode</option>
+                    <option value="dark">Dark mode</option>
+                  </select>
+                </label>
+              </div>
 
-            <GlassButton
-              variant="subtle"
-              className="w-full rounded-lg p-3 text-left hover:bg-[var(--glass-bg)] transition-colors"
-              onClick={() => window.open('https://appleid.apple.com', '_blank')}
-              aria-label="Connect Apple"
-            >
-              <Globe size={18} className="mr-2 align-middle" /> Apple
-              <p className="text-xs text-aera-text-faint mt-1">Connect Apple account</p>
-            </GlassButton>
+              <motion.button
+                variant="secondary"
+                className="w-full glass-strong rounded-xl px-4 py-3 text-sm font-medium transition-all duration-300"
+                onClick={() => navigate('/creator/overview')}
+              >
+                Back to Overview
+              </motion.button>
+            </form>
+          </motion.div>
 
-            <GlassButton
-              variant="subtle"
-              className="w-full rounded-lg p-3 text-left hover:bg-[var(--glass-bg)] transition-colors"
-              onClick={() => navigate('/app/creator/studio/settings/integrations')}
-              aria-label="Manage integrations"
-            >
-              <Link size={18} className="mr-2 align-middle" /> Integrations
-              <p className="text-xs text-aera-text-faint mt-1">Manage connected services</p>
-            </GlassButton>
-          </div>
-        </GlassPanel>
+          {/* Account Section */}
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ type: 'spring', stiffness: 200, damping: 20, delay: 0.15 }}
+            className="glass-strong rounded-2xl p-6 border border-[var(--glass-border)]"
+          >
+            <h2 className="font-semibold text-[var(--text)] mb-4">Account</h2>
 
-      </motion.div>
-    </GlassCard>
+            <div className="space-y-4">
+              <motion.button
+                variant="subtle"
+                className="w-full flex items-center gap-3 rounded-lg p-3 text-left hover:bg-[var(--accent-soft)] hover:text-[var(--accent)] transition-colors"
+                onClick={() => navigate('/creator/overview')}
+              >
+                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--accent)]/10 text-[var(--accent)]">
+                  <ArrowLeft size={18} />
+                </span>
+                <div>
+                  <p className="font-medium text-[var(--text)]">
+                    Delete Account
+                  </p>
+                  <p className="text-xs text-[var(--text-muted)]">
+                    Permanently remove your account and data
+                  </p>
+                </div>
+              </motion.button>
+
+              <motion.button
+                variant="subtle"
+                className="w-full flex items-center gap-3 rounded-lg p-3 text-left hover:bg-[var(--accent-soft)] hover:text-[var(--accent)] transition-colors"
+              >
+                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--accent)]/10 text-[var(--accent)]">
+                  <ArrowRight size={18} />
+                </span>
+                <div>
+                  <p className="font-medium text-[var(--text)]">
+                    Merge with Organization
+                  </p>
+                  <p className="text-xs text-[var(--text-muted)]">
+                    Connect your account to a team or organization
+                  </p>
+                </div>
+              </motion.button>
+
+              <motion.button
+                variant="subtle"
+                className="w-full flex items-center gap-3 rounded-lg p-3 text-left hover:bg-[var(--accent-soft)] hover:text-[var(--accent)] transition-colors"
+              >
+                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--accent)]/10 text-[var(--accent)]">
+                  <HelpCircle size={18} />
+                </span>
+                <div>
+                  <p className="font-medium text-[var(--text)]">
+                    Help & Support
+                  </p>
+                  <p className="text-xs text-[var(--text-muted)]">
+                    Get assistance with your account
+                  </p>
+                </div>
+              </motion.button>
+            </div>
+          </motion.div>
+        </motion.div>
+      </div>
+    </main>
   )
 }

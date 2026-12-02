@@ -15,7 +15,6 @@ export function Register() {
   const [confirmPassword, setConfirmPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [errors, setErrors] = useState<Record<string, string>>({})
-  const [loading, setLoading] = useState(false)
   const [step, setStep] = useState<'form' | 'success'>('form')
 
   const validate = (): boolean => {
@@ -42,21 +41,18 @@ export function Register() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background px-4 py-12">
-      <div className="fixed inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-40 -left-40 w-96 h-96 rounded-full bg-emerald-500/10 blur-3xl" />
-        <div className="absolute -bottom-40 -right-40 w-96 h-96 rounded-full bg-violet-500/10 blur-3xl" />
-      </div>
-
+    <div className="min-h-screen bg-[var(--bg)] text-[var(--text)] flex items-center justify-center py-12">
       <motion.div
-        initial={{ opacity: 0, y: 16 }}
+        initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
+        transition={{ type: 'spring', stiffness: 200, damping: 25 }}
         className="relative w-full max-w-md"
       >
-        <div className="flex justify-center mb-6">
+        {/* Logo */}
+        <div className="flex justify-center mb-8">
           <Link to="/" className="flex items-center gap-3 group">
             <div className="relative flex h-10 w-10 items-center justify-center rounded-xl overflow-hidden shadow-lg">
-              <div className="absolute inset-0 bg-gradient-to-br from-indigo-500 via-violet-500 to-purple-600" />
+              <div className="absolute inset-0 bg-gradient-to-br from-indigo-600 via-violet-500 to-purple-600" />
               <span className="relative text-white font-bold text-xl tracking-tight">A</span>
             </div>
             <span className="text-xl font-semibold text-[var(--text)] group-hover:text-[var(--accent)] transition-colors">
@@ -65,15 +61,16 @@ export function Register() {
           </Link>
         </div>
 
-        <div className="glass-strong rounded-2xl p-8 border border-[var(--glass-border)] shadow-2xl">
+        <div className="glass-strong rounded-2xl p-8 border border-[var(--glass-border)] shadow-lg max-w-md w-full">
           {step === 'success' ? (
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
-              className="text-center py-4"
+              transition={{ type: 'spring', stiffness: 200, damping: 25 }}
+              className="text-center py-6"
             >
-              <div className="mx-auto w-16 h-16 rounded-full bg-emerald-500/10 flex items-center justify-center mb-4">
-                <CheckCircle2 size={32} className="text-emerald-500" />
+              <div className="mx-auto w-16 h-16 rounded-full bg-[var(--bg-accent-1)]/30 flex items-center justify-center mb-4">
+                <CheckCircle2 size={32} className="text-emerald-400" />
               </div>
               <h2 className="text-2xl font-bold text-[var(--text)] mb-2">Welcome, {displayName}!</h2>
               <p className="text-[var(--text-muted)] mb-6">Your account is ready. Let's get you set up.</p>
@@ -91,13 +88,13 @@ export function Register() {
               <p className="text-[var(--text-muted)] mb-6">Start your learning journey today — it's free</p>
 
               {errors.form && (
-                <div className="flex items-center gap-2 mb-4 p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-500 text-sm">
+                <div className="flex items-center gap-2 mb-4 p-3 rounded-xl bg-[var(--bg-accent-1)]/30 border border-red-500/20 text-red-400 text-sm">
                   <AlertCircle size={16} className="flex-shrink-0" />
                   {errors.form}
                 </div>
               )}
 
-              <form onSubmit={handleSubmit} className="space-y-4">
+              <form onSubmit={handleSubmit} className="space-y-5">
                 <div>
                   <label className="block text-sm font-medium text-[var(--text)] mb-1.5">Display Name</label>
                   <div className="relative">
@@ -108,15 +105,15 @@ export function Register() {
                       onChange={(e) => setDisplayName(e.target.value)}
                       placeholder="How should we call you?"
                       className={cn(
-                        'w-full h-11 pl-10 pr-4 rounded-xl bg-[var(--glass-bg)] border',
+                        'w-full h-12 pl-10 pr-4 rounded-xl bg-[var(--glass-bg)] border',
                         errors.displayName ? 'border-red-500/50' : 'border-[var(--glass-border)]',
-                        'text-[var(--text)] placeholder-[var(--text-faint)] focus:border-[var(--accent)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/30',
+                        'text-[var(--text)] placeholder-[var(--text-faint)] focus:border-[var(--accent)] focus:outline-none focus:ring-2 focus-ring-[var(--accent)]/30',
                         'text-sm transition-colors'
                       )}
                       autoFocus
                     />
+                    {errors.displayName && <p className="mt-1 text-xs text-red-400">{errors.displayName}</p>}
                   </div>
-                  {errors.displayName && <p className="mt-1 text-xs text-red-500">{errors.displayName}</p>}
                 </div>
 
                 <div>
@@ -129,14 +126,14 @@ export function Register() {
                       onChange={(e) => setUsername(e.target.value)}
                       placeholder="Choose a unique username"
                       className={cn(
-                        'w-full h-11 pl-10 pr-4 rounded-xl bg-[var(--glass-bg)] border',
+                        'w-full h-12 pl-10 pr-4 rounded-xl bg-[var(--glass-bg)] border',
                         errors.username ? 'border-red-500/50' : 'border-[var(--glass-border)]',
-                        'text-[var(--text)] placeholder-[var(--text-faint)] focus:border-[var(--accent)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/30',
+                        'text-[var(--text)] placeholder-[var(--text-faint)] focus:border-[var(--accent)] focus:outline-none focus:ring-2 focus-ring-[var(--accent)]/30',
                         'text-sm transition-colors'
                       )}
                     />
+                    {errors.username && <p className="mt-1 text-xs text-red-400">{errors.username}</p>}
                   </div>
-                  {errors.username && <p className="mt-1 text-xs text-red-500">{errors.username}</p>}
                 </div>
 
                 <div>
@@ -149,9 +146,9 @@ export function Register() {
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="Min. 6 characters"
                       className={cn(
-                        'w-full h-11 pl-10 pr-10 rounded-xl bg-[var(--glass-bg)] border',
+                        'w-full h-12 pl-10 pr-10 rounded-xl bg-[var(--glass-bg)] border',
                         errors.password ? 'border-red-500/50' : 'border-[var(--glass-border)]',
-                        'text-[var(--text)] placeholder-[var(--text-faint)] focus:border-[var(--accent)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/30',
+                        'text-[var(--text)] placeholder-[var(--text-faint)] focus:border-[var(--accent)] focus:outline-none focus:ring-2 focus-ring-[var(--accent)]/30',
                         'text-sm transition-colors'
                       )}
                     />
@@ -163,8 +160,8 @@ export function Register() {
                     >
                       {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                     </button>
+                    {errors.password && <p className="mt-1 text-xs text-red-400">{errors.password}</p>}
                   </div>
-                  {errors.password && <p className="mt-1 text-xs text-red-500">{errors.password}</p>}
                 </div>
 
                 <div>
@@ -177,14 +174,14 @@ export function Register() {
                       onChange={(e) => setConfirmPassword(e.target.value)}
                       placeholder="Repeat your password"
                       className={cn(
-                        'w-full h-11 pl-10 pr-4 rounded-xl bg-[var(--glass-bg)] border',
+                        'w-full h-12 pl-10 pr-4 rounded-xl bg-[var(--glass-bg)] border',
                         errors.confirmPassword ? 'border-red-500/50' : 'border-[var(--glass-border)]',
-                        'text-[var(--text)] placeholder-[var(--text-faint)] focus:border-[var(--accent)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/30',
+                        'text-[var(--text)] placeholder-[var(--text-faint)] focus:border-[var(--accent)] focus:outline-none focus:ring-2 focus-ring-[var(--accent)]/30',
                         'text-sm transition-colors'
                       )}
                     />
+                    {errors.confirmPassword && <p className="mt-1 text-xs text-red-400">{errors.confirmPassword}</p>}
                   </div>
-                  {errors.confirmPassword && <p className="mt-1 text-xs text-red-500">{errors.confirmPassword}</p>}
                 </div>
 
                 <Button type="submit" variant="primary" size="lg" className="w-full" disabled={loading}>
@@ -197,14 +194,14 @@ export function Register() {
                     'Create Account'
                   )}
                 </Button>
-              </form>
 
-              <div className="mt-6 text-center text-sm text-[var(--text-muted)]">
-                Already have an account?{' '}
-                <Link to="/login" className="text-[var(--accent)] hover:underline font-medium">
-                  Sign in
-                </Link>
-              </div>
+                <div className="mt-5 text-center text-sm text-[var(--text-muted)]">
+                  Already have an account?{' '}
+                  <Link to="/login" className="text-[var(--accent)] hover:underline font-medium">
+                    Sign in
+                  </Link>
+                </div>
+              </form>
             </>
           )}
         </div>

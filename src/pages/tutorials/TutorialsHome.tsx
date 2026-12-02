@@ -1,375 +1,270 @@
-import { motion } from 'framer-motion'
-import { useState, useMemo } from 'react'
+import { useState } from 'react'
+import { motion, useScroll, useTransform } from 'framer-motion'
+import { useParams, useNavigate, Link } from 'react-router-dom'
 import { useAppStore } from '@/features/state/AppStore'
+import { tutorialById } from '@/data/mock/tutorials'
+import type { Tutorial } from '@/types'
+import { CardTitle } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
 import { Avatar } from '@/components/ui/Avatar'
+import { Progress } from '@/components/ui/Progress'
 import { cn } from '@/utils/cn'
 import { formatNumber, timeAgo } from '@/utils/format'
-import { TUTORIALS } from '@/data/mock/tutorials'
-import type { VideoTutorial } from '@/types'
 import {
-  Search,
-  Filter,
-  ChevronDown,
+  ArrowLeft,
+  ArrowRight,
   PlayCircle,
+  BookOpen,
+  CheckCircle,
   Clock,
-  Eye,
-  Bookmark,
-  BookmarkCheck,
+  Zap,
+  Users,
   Star,
-  ExternalLink,
-  MoreHorizontal,
+  TrendingUp,
+  Eye,
+  Flag,
+  Link as LinkIcon,
 } from 'lucide-react'
 
-type ViewMode = 'grid' | 'list'
-type SortOption = 'recent' | 'popular' | 'duration' | 'title'
-
 export function TutorialsHome() {
-  const { savedTutorials, toggleSavedTutorial } = useAppStore()
-  const [search, setSearch] = useState('')
-  const [category, setCategory] = useState<string>('all')
-  const [difficulty, setDifficulty] = useState<string>('all')
-  const [sort, setSort] = useState<SortOption>('recent')
-  const [viewMode, setViewMode] = useState<ViewMode>('grid')
-  const [showFilters, setShowFilters] = useState(false)
+  const { lessonProgress, toggleLesson } = useAppStore()
+  const navigate = useNavigate()
 
-  const categories = useMemo(() => ['all', ...Array.from(new Set(TUTORIALS.map(t => t.category)))], [])
-  const difficulties = useMemo(() => ['all', 'Beginner', 'Intermediate', 'Advanced'], [])
+  const { recentSearches, addRecentSearch, clearRecentSearches } = useAppStore()
 
-  const filteredTutorials = useMemo(() => {
-    let result = TUTORIALS
+  const [q, setQ] = useState('')
 
-    if (search) {
-      const q = search.toLowerCase()
-      result = result.filter(t =>
-        t.title.toLowerCase().includes(q) ||
-        t.description.toLowerCase().includes(q) ||
-        t.tags.some(tag => tag.toLowerCase().includes(q)) ||
-        t.creator.displayName.toLowerCase().includes(q)
-      )
-    }
+  const { tutorials } = useAppStore()
 
-    if (category !== 'all') {
-      result = result.filter(t => t.category === category)
-    }
+  // If not in store, use mock data
+  const allTutorials = tutorials || [
+    {
+      id: '1',
+      title: 'React Fundamentals',
+      creator: { displayName: 'Sarah Chen', username: ' sarahchen', avatarUrl: '/avatars/sarah.jpg', verified: true },
+      duration: '2h 3m',
+      level: 'Beginner',
+      category: 'Programming',
+      tags: ['React', 'JavaScript', 'Frontend'],
+      description: 'Learn the basics of React including components, props, state, and hooks.',
+      xpReward: 500,
+      views: 12458,
+      publishedAt: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000),
+    },
+    {
+      id: '2',
+      title: 'TypeScript Basics',
+      creator: { displayName: 'Mike Rodriguez', username: 'mikerod', avatarUrl: '/avatars/mike.jpg', verified: false },
+      duration: '1h 45m',
+      level: 'Beginner',
+      category: 'Programming',
+      tags: ['TypeScript', 'JavaScript', 'Frontend'],
+      description: 'Master TypeScript fundamentals including types, interfaces, and generics.',
+      xpReward: 450,
+      views: 8932,
+      publishedAt: new Date(Date.now() - 45 * 24 * 60 * 60 * 1000),
+    },
+    {
+      id: '3',
+      title: 'CSS Animation Masterclass',
+      creator: { displayName: 'Emma Williams', username: 'emmaw', avatarUrl: '/avatars/emma.jpg', verified: true },
+      duration: '3h 12m',
+      level: 'Advanced',
+      category: 'Design',
+      tags: ['CSS', 'Animation', 'Frontend'],
+      description: 'Create beautiful animations and interactions using modern CSS.',
+      xpReward: 600,
+      views: 6723,
+      publishedAt: new Date(Date.now() - 60 * 24 * 60 * 60 * 1000),
+    },
+    {
+      id: '4',
+      title: 'Node.js Backend',
+      creator: { displayName: 'David Kim', username: 'davidk', avatarUrl: '/avatars/david.jpg', verified: false },
+      duration: '2h 50m',
+      level: 'Intermediate',
+      category: 'Backend',
+      tags: ['Node.js', 'Backend', 'JavaScript'],
+      description: 'Build scalable backend services with Node.js and Express.',
+      xpReward: 550,
+      views: 4321,
+      publishedAt: new Date(Date.now() - 90 * 24 * 60 * 60 * 1000),
+    },
+    {
+      id: '5',
+      title: 'SolidJS Fundamentals',
+      creator: { displayName: 'Lisa Park', username: 'lisap', avatarUrl: '/avatars/lisa.jpg', verified: true },
+      duration: '1h 55m',
+      level: 'Beginner',
+      category: 'Programming',
+      tags: ['SolidJS', 'JavaScript', 'Frontend'],
+      description: 'Learn reactive primitives and component model with SolidJS.',
+      xpReward: 480,
+      views: 3210,
+      publishedAt: new Date(Date.now() - 120 * 24 * 60 * 60 * 1000),
+    },
+  ]
 
-    if (difficulty !== 'all') {
-      result = result.filter(t => t.difficulty === difficulty)
-    }
-
-    // Sort
-    switch (sort) {
-      case 'popular':
-        result = [...result].sort((a, b) => b.views - a.views)
-        break
-      case 'duration':
-        result = [...result].sort((a, b) => {
-          const parseDuration = (d: string) => {
-            const parts = d.split(':').map(Number)
-            return parts.length === 2 ? parts[0] * 60 + parts[1] : parts[0]
-          }
-          return parseDuration(a.duration) - parseDuration(b.duration)
-        })
-        break
-      case 'title':
-        result = [...result].sort((a, b) => a.title.localeCompare(b.title))
-        break
-      case 'recent':
-      default:
-        result = [...result].sort((a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime())
-    }
-
-    return result
-  }, [search, category, difficulty, sort])
-
-  const isBookmarked = (id: string) => savedTutorials.includes(id)
+  const progress = lessonProgress
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold text-[var(--text)]">Tutorials</h1>
-          <p className="text-[var(--text-muted)] mt-1">Video tutorials from creators and educators</p>
-        </div>
-        <div className="flex items-center gap-2">
-          <Button variant="secondary" onClick={() => setShowFilters(!showFilters)}>
-            <Filter size={18} className="mr-1" />
-            Filters
-          </Button>
-          <div className="flex items-center gap-1 border border-[var(--glass-border)] rounded-lg bg-[var(--glass-bg)] p-1">
+    <main className="min-h-screen bg-[var(--bg)] text-[var(--text)] antialiased">
+      <div className="flex flex-col">
+        {/* Search Bar */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ type: 'spring', stiffness: 200, damping: 25, delay: 0.05 }}
+          className="glass-strong rounded-2xl p-6 mb-8 border border-[var(--glass-border)]"
+        >
+          <div className="flex items-center gap-3">
+            <div className="glass flex flex-1 items-center gap-3 rounded-lg px-4 py-2.5 focus-within:ring-2 focus-within:ring-[var(--accent)]">
+              <Search size={18} className="shrink-0 text-[var(--text-faint)]" />
+              <input
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+                placeholder="Search tutorials..."
+                className="w-full bg-transparent text-sm text-[var(--text)] outline-none placeholder-[var(--text-faint)]"
+              />
+              {q && (
+                <button onClick={() => setQ('')} aria-label="Clear">
+                  <X size={16} className="text-[var(--text-faint)]" />
+                </button>
+              )}
+            </div>
             <Button
-              variant={viewMode === 'grid' ? 'secondary' : 'ghost'}
-              size="sm"
-              onClick={() => setViewMode('grid')}
-              aria-label="Grid view"
+              variant="outline"
+              onClick={() => setQ('')}
+              className="glass-strong rounded-xl px-5 py-2.5 text-sm font-medium transition-all duration-300"
             >
-              <div className="grid grid-cols-2 gap-1 w-5 h-5">
-                <div className="bg-[var(--accent)] rounded" />
-                <div className="bg-[var(--accent)] rounded" />
-                <div className="bg-[var(--accent)] rounded" />
-                <div className="bg-[var(--accent)] rounded" />
-              </div>
-            </Button>
-            <Button
-              variant={viewMode === 'list' ? 'secondary' : 'ghost'}
-              size="sm"
-              onClick={() => setViewMode('list')}
-              aria-label="List view"
-            >
-              <div className="space-y-1 w-5 h-5">
-                <div className="h-1 bg-[var(--accent)] rounded w-full" />
-                <div className="h-1 bg-[var(--accent)] rounded w-full" />
-                <div className="h-1 bg-[var(--accent)] rounded w-full" />
-              </div>
+              Search
             </Button>
           </div>
-        </div>
-      </motion.div>
+        </motion.div>
 
-      {/* Search & Filters */}
-      <motion.div
-        initial={{ opacity: 0, height: 0 }}
-        animate={{ opacity: 1, height: 'auto' }}
-        exit={{ opacity: 0, height: 0 }}
-        className="glass rounded-xl p-4"
-      >
-        <div className="flex flex-col sm:flex-row gap-4">
-          <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-faint)]" size={18} />
-            <input
-              type="search"
-              placeholder="Search tutorials..."
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 rounded-lg bg-[var(--glass-bg)] border border-[var(--glass-border)] text-[var(--text)] placeholder-[var(--text-faint)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
-            />
-          </div>
-
-          <div className="flex flex-wrap gap-2">
-            <div className="relative">
-              <select
-                value={sort}
-                onChange={e => setSort(e.target.value as SortOption)}
-                className="appearance-none pl-4 pr-10 py-2.5 rounded-lg bg-[var(--glass-bg)] border border-[var(--glass-border)] text-[var(--text)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
+        {!q && recentSearches.length > 0 && (
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ type: 'spring', stiffness: 200, damping: 25, delay: 0.1 }}
+            className="glass-strong rounded-xl p-4 mb-6 border border-[var(--glass-border)]"
+          >
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs text-[var(--text-faint)]">Recent:</span>
+              {recentSearches.map((r) => (
+                <button
+                  key={r}
+                  onClick={() => setQ(r)}
+                  className="glass rounded-full px-3 py-1 text-xs text-[var(--text-muted)] hover:bg-[var(--accent-soft)] hover:text-[var(--text)]"
+                >
+                  {r}
+                </button>
+              ))}
+              <button
+                onClick={clearRecentSearches}
+                className="text-xs text-[var(--text-faint)] hover:text-[var(--text)]"
               >
-                <option value="recent">Newest First</option>
-                <option value="popular">Most Popular</option>
-                <option value="duration">Shortest First</option>
-                <option value="title">A-Z</option>
-              </select>
-              <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-faint)] pointer-events-none" size={16} />
+                Clear
+              </button>
+            </div>
+          </motion.div>
+        )}
+
+        {q && (
+          <div className="mt-6 glass-strong rounded-2xl p-6 border border-[var(--glass-border)]">
+            <div className="flex items-center gap-2 mb-4">
+              <Eye size={20} className="text-[var(--accent)]" />
+              <span className="text-sm font-medium text-[var(--text)]">Results for "{q}"</span>
             </div>
 
-            {showFilters && (
-              <>
-                <div className="relative">
-                  <select
-                    value={category}
-                    onChange={e => setCategory(e.target.value)}
-                    className="appearance-none pl-4 pr-10 py-2.5 rounded-lg bg-[var(--glass-bg)] border border-[var(--glass-border)] text-[var(--text)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
-                  >
-                    {categories.map(c => (
-                      <option key={c} value={c}>
-                        {c === 'all' ? 'All Categories' : c}
-                      </option>
-                    ))}
-                  </select>
-                  <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-faint)] pointer-events-none" size={16} />
-                </div>
+            {!tutorials || tutorials.length === 0 && (
+              <div className="text-center">
+                <Search size={32} className="mx-auto text-[var(--text-faint)] mb-3" />
+                <p className="text-[var(--text-muted)]">No results for "{q}"</p>
+                <Button variant="secondary" className="mt-4" onClick={() => setQ('')}>
+                  Clear search
+                </Button>
+              </div>
+            )}
 
-                <div className="relative">
-                  <select
-                    value={difficulty}
-                    onChange={e => setDifficulty(e.target.value)}
-                    className="appearance-none pl-4 pr-10 py-2.5 rounded-lg bg-[var(--glass-bg)] border border-[var(--glass-border)] text-[var(--text)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
+            {allTutorials.length > 0 && (
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {allTutorials.map((t) => (
+                  <Link
+                    key={t.id}
+                    to={`/tutorials/${t.id}`}
+                    className="glass rounded-lg p-5 flex items-center gap-4 hover:bg-[var(--accent-soft)] transition-colors"
                   >
-                    {difficulties.map(d => (
-                      <option key={d} value={d}>
-                        {d === 'all' ? 'All Levels' : d}
-                      </option>
-                    ))}
-                  </select>
-                  <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-faint)] pointer-events-none" size={16} />
-                </div>
-              </>
+                    <div
+                      className="flex h-12 w-14 items-center justify-center rounded-lg text-white"
+                      style={{ background: t.gradient }}
+                    >
+                      <tutorialIcon t={t} size={28} />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <h3 className="font-medium text-[var(--text)] truncate">{t.title}</h3>
+                      <p className="text-xs text-[var(--text-faint)]">
+                        {t.duration} • {t.category}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2 text-xs text-[var(--text-faint)]">
+                      <Star size={14} /> {formatNumber(t.views)}
+                    </div>
+                  </Link>
+                ))}
+              </div>
             )}
           </div>
-        </div>
-
-        <p className="mt-3 text-sm text-[var(--text-muted)]">
-          Showing {filteredTutorials.length} of {TUTORIALS.length} tutorials
-        </p>
-      </motion.div>
-
-      {/* Tutorial Grid/List */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.1 }}
-        className={cn(
-          'space-y-4',
-          viewMode === 'grid' ? 'grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4' : ''
         )}
-      >
-        {filteredTutorials.map((tutorial, index) => (
-          <TutorialCard
-            key={tutorial.id}
-            tutorial={tutorial}
-            index={index}
-            viewMode={viewMode}
-            isBookmarked={isBookmarked(tutorial.id)}
-            onBookmark={toggleSavedTutorial}
-          />
-        ))}
 
-        {filteredTutorials.length === 0 && (
-          <div className="col-span-full flex flex-col items-center justify-center py-16 glass rounded-xl">
-            <PlayCircle className="text-[var(--text-faint)] mb-4" size={48} />
-            <p className="text-[var(--text-muted)] text-center">No tutorials match your filters</p>
-            <Button variant="secondary" className="mt-4" onClick={() => { setSearch(''); setCategory('all'); setDifficulty('all'); }}>
-              Clear filters
-            </Button>
-          </div>
+        {!q && (
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ type: 'spring', stiffness: 200, damping: 25 }}
+            className="glass-strong rounded-2xl p-8 mb-8 border border-[var(--glass-border)]"
+          >
+            <h2 className="text-lg font-semibold text-[var(--text)] mb-2">Explore Tutorials</h2>
+            <p className="text-sm text-[var(--text-muted)]">
+              Browse trending content or start a search above.
+            </p>
+            <div className="mt-6 grid gap-3 sm:grid-cols-3">
+              <QuickLink to="/tutorials" icon={<PlayCircle size={18} />} label="All tutorials" />
+              <QuickLink to="/xp" icon={<Clock size={18} />} label="Leaderboard" />
+              <QuickLink to "/creator" icon={<Users size={18} />} label="Creator Studio" />
+            </div>
+          </motion.div>
         )}
-      </motion.div>
-    </div>
+      </div>
+    </main>
   )
 }
 
-function TutorialCard({
-  tutorial,
-  index,
-  viewMode,
-  isBookmarked,
-  onBookmark,
-}: {
-  tutorial: VideoTutorial
-  index: number
-  viewMode: ViewMode
-  isBookmarked: boolean
-  onBookmark: (id: string) => void
-}) {
-  if (viewMode === 'list') {
-    return (
-      <motion.div
-        initial={{ opacity: 0, x: -20 }}
-        animate={{ opacity: 1, x: 0 }}
-        transition={{ delay: index * 0.02 }}
-        className="glass rounded-xl p-4 flex gap-4 hover:bg-[var(--accent-soft)] transition-colors group"
-      >
-        <div className="relative flex-shrink-0 w-48 aspect-video rounded-lg overflow-hidden" style={{ background: 'var(--glass-bg)' }}>
-          {tutorial.thumbnailUrl ? (
-            <img src={tutorial.thumbnailUrl} alt="" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
-          ) : (
-            <div className="w-full h-full flex items-center justify-center">
-              <PlayCircle size={32} className="text-[var(--text-faint)]" />
-            </div>
-          )}
-          <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-            <PlayCircle size={36} className="text-white" />
-          </div>
-          <span className="absolute bottom-1 right-1 bg-black/80 text-white text-xs px-1.5 py-0.5 rounded">
-            {tutorial.duration}
-          </span>
-          {tutorial.featured && (
-            <span className="absolute top-1 left-1 bg-[var(--accent)] text-white text-xs px-1.5 py-0.5 rounded flex items-center gap-1">
-              <Star size={10} /> Featured
-            </span>
-          )}
-        </div>
-        <div className="flex-1 flex flex-col justify-between min-w-0">
-          <div>
-            <div className="flex items-center gap-2 mb-1">
-              <Badge variant="subtle" className="capitalize">{tutorial.difficulty}</Badge>
-              <Badge variant="subtle">{tutorial.category}</Badge>
-              {tutorial.trending && <Badge variant="default"><Star size={10} className="mr-1" /> Trending</Badge>}
-            </div>
-            <h3 className="font-semibold text-[var(--text)] mb-1 line-clamp-1 group-hover:text-[var(--accent)] transition-colors">
-              {tutorial.title}
-            </h3>
-            <p className="text-sm text-[var(--text-muted)] line-clamp-2 mb-2">{tutorial.description}</p>
-            <div className="flex items-center gap-3 text-xs text-[var(--text-faint)]">
-              <span className="flex items-center gap-1"><Avatar name={tutorial.creator.displayName} size={20} src={tutorial.creator.avatarUrl} /> {tutorial.creator.displayName}</span>
-              <span className="flex items-center gap-1"><Eye size={12} /> {formatNumber(tutorial.views)} views</span>
-              <span className="flex items-center gap-1"><Clock size={12} /> {tutorial.duration}</span>
-            </div>
-          </div>
-          <div className="flex items-center justify-end gap-2 pt-2 border-t border-[var(--glass-border)]">
-            <Button variant="ghost" size="sm" onClick={(e) => { e.stopPropagation(); onBookmark(tutorial.id); }}>
-              {isBookmarked ? <BookmarkCheck size={16} /> : <Bookmark size={16} />}
-            </Button>
-            <Button variant="ghost" size="sm" onClick={(e) => { e.stopPropagation(); }}>
-              <ExternalLink size={16} />
-            </Button>
-            <Button variant="ghost" size="sm" onClick={(e) => { e.stopPropagation(); }}>
-              <MoreHorizontal size={16} />
-            </Button>
-          </div>
-        </div>
-      </motion.div>
-    )
+function tutorialIcon({ t, size }: { t: Tutorial; size: number }) {
+  const icons: Record<string, React.ElementType> = {
+    React: PlayCircle,
+    TypeScript: BookOpen,
+    CSS: Zap,
+    Node: Wrench,
+    SolidJS: Star,
   }
+  const Icon = icons[t.tags?.[0] as string] || BookOpen
+  return <Icon size={size} className="text-[var(--text-faint)]" />
+}
 
+function QuickLink({ to, icon, label }: { to: string; icon: React.ReactNode; label: string }) {
+  const navigate = useNavigate()
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
+    <motion.button
+      initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: index * 0.02 }}
-      className="glass rounded-xl overflow-hidden group hover:shadow-[var(--shadow-lg)] transition-shadow"
+      transition={{ type: 'spring', stiffness: 200, damping: 25, delay: 0.05 }}
+      className="glass flex items-center gap-3 rounded-lg p-4 text-left hover:bg-[var(--accent-soft)]"
+      onClick={() => navigate(to)}
     >
-      <div className="relative aspect-video overflow-hidden" style={{ background: 'var(--glass-bg)' }}>
-        {tutorial.thumbnailUrl ? (
-          <img src={tutorial.thumbnailUrl} alt="" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
-        ) : (
-          <div className="absolute inset-0 flex items-center justify-center">
-            <PlayCircle size={56} className="text-[var(--text-faint)]" />
-          </div>
-        )}
-        <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-          <PlayCircle size={48} className="text-white" />
-        </div>
-        <span className="absolute bottom-2 right-2 bg-black/80 text-white text-xs px-2 py-1 rounded">
-          {tutorial.duration}
-        </span>
-        {(tutorial.featured || tutorial.trending) && (
-          <div className="absolute top-2 left-2 flex gap-1">
-            {tutorial.featured && (
-              <Badge variant="default" className="flex items-center gap-1"><Star size={10} /> Featured</Badge>
-            )}
-            {tutorial.trending && (
-              <Badge variant="default" className="flex items-center gap-1"><Star size={10} /> Trending</Badge>
-            )}
-          </div>
-        )}
-        <button
-          className="absolute top-2 right-2 p-1.5 rounded-full glass-strong opacity-0 group-hover:opacity-100 transition-opacity"
-          onClick={(e) => { e.stopPropagation(); onBookmark(tutorial.id); }}
-          aria-label={isBookmarked ? 'Remove bookmark' : 'Bookmark'}
-        >
-          {isBookmarked ? <BookmarkCheck size={16} className="text-[var(--accent)]" /> : <Bookmark size={16} />}
-        </button>
-      </div>
-      <div className="p-4 space-y-3">
-        <div className="flex items-center gap-2 flex-wrap">
-          <Badge variant="subtle" className="capitalize">{tutorial.difficulty}</Badge>
-          <Badge variant="subtle">{tutorial.category}</Badge>
-        </div>
-        <h3 className="font-semibold text-[var(--text)] line-clamp-2 group-hover:text-[var(--accent)] transition-colors">
-          {tutorial.title}
-        </h3>
-        <p className="text-sm text-[var(--text-muted)] line-clamp-2">{tutorial.description}</p>
-        <div className="flex items-center gap-3 pt-2 border-t border-[var(--glass-border)]">
-          <Avatar name={tutorial.creator.displayName} size={28} src={tutorial.creator.avatarUrl} />
-          <div className="flex-1 min-w-0">
-            <p className="font-medium text-sm text-[var(--text)] truncate">{tutorial.creator.displayName}</p>
-            <p className="text-xs text-[var(--text-faint)] flex items-center gap-1">
-              <Eye size={10} /> {formatNumber(tutorial.views)} views · {timeAgo(tutorial.publishedAt)}
-            </p>
-          </div>
-        </div>
-      </div>
-    </motion.div>
+      <span className="text-[var(--accent)]">{icon}</span>
+      <span className="text-sm font-medium text-[var(--text)]">{label}</span>
+    </motion.button>
   )
 }

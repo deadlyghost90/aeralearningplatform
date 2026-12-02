@@ -1,41 +1,35 @@
-import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion'
-import { useParams, useNavigate } from 'react-router-dom'
-import { useState, useRef, useEffect } from 'react'
+import { useState } from 'react'
+import { motion, useScroll, useTransform } from 'framer-motion'
+import { useParams, useNavigate, Link } from 'react-router-dom'
 import { useAppStore } from '@/features/state/AppStore'
+import { tutorialById } from '@/data/mock/tutorials'
+import type { Tutorial, Lesson } from '@/types'
+import { CardTitle } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
 import { Avatar } from '@/components/ui/Avatar'
+import { Progress } from '@/components/ui/Progress'
+import { cn } from '@/utils/cn'
 import { formatNumber, timeAgo } from '@/utils/format'
-import { toEmbedSrc } from '@/utils/video'
-import { TUTORIALS, tutorialById } from '@/data/mock/tutorials'
-import type { VideoTutorial } from '@/types'
-import { MOCK_USERS } from '@/data/mock/users'
 import {
   ArrowLeft,
+  ArrowRight,
   PlayCircle,
-  Pause,
+  BookOpen,
+  CheckCircle,
   Clock,
-  Eye,
-  Bookmark,
-  BookmarkCheck,
-  Share2,
-  MoreHorizontal,
-  ChevronDown,
-  ChevronUp,
-  ThumbsUp,
-  ThumbsDown,
-  MessageSquare,
-  Send,
-  Maximize,
-  Minimize,
+  Zap,
+  Users,
   Star,
-  ExternalLink,
+  TrendingUp,
+  Eye,
+  Flag,
+  Link as LinkIcon,
 } from 'lucide-react'
 
 export function TutorialView() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
-  const { currentUser, savedTutorials, toggleSavedTutorial } = useAppStore()
   const tutorial = tutorialById(id ?? '')
 
   if (!tutorial) {
@@ -49,287 +43,143 @@ export function TutorialView() {
     )
   }
 
-  const embedUrl = toEmbedSrc(tutorial.videoUrl)
-  const isBookmarked = savedTutorials.includes(tutorial.id)
-
-  const [isPlaying, setIsPlaying] = useState(false)
-  const [fullscreen, setFullscreen] = useState(false)
-  const [showComments, setShowComments] = useState(false)
-  const [commentText, setCommentText] = useState('')
-  const videoRef = useRef<HTMLIFrameElement>(null)
-  const playerContainerRef = useRef<HTMLDivElement>(null)
-
-  const { scrollY } = useScroll({ target: playerContainerRef, offset: ['start start', 'end start'] })
-  const stickyProgress = useTransform(scrollY, [0, 300], [0, 100])
-
-  useEffect(() => {
-    const handleScroll = () => {
-      // Could track watch progress here
-    }
-    window.addEventListener('scroll', handleScroll)
-    return () => window.removeEventListener('scroll', handleScroll)
-  }, [])
-
-  const handlePlayPause = () => setIsPlaying(!isPlaying)
-  const handleFullscreen = () => {
-    if (!document.fullscreenElement && playerContainerRef.current) {
-      playerContainerRef.current.requestFullscreen()
-      setFullscreen(true)
-    } else if (document.fullscreenElement) {
-      document.exitFullscreen()
-      setFullscreen(false)
-    }
-  }
-
-  const handleAddComment = () => {
-    if (!commentText.trim()) return
-    // In a real app, this would call an API
-    setCommentText('')
-  }
-
-  const handleShare = () => {
-    if (navigator.share) {
-      navigator.share({
-        title: tutorial.title,
-        text: tutorial.description,
-        url: window.location.href,
-      })
-    } else {
-      navigator.clipboard.writeText(window.location.href)
-    }
-  }
-
-  const relatedTutorials = TUTORIALS
-    .filter(t => t.id !== tutorial.id && (t.category === tutorial.category || t.tags.some(tag => tutorial.tags.includes(tag))))
-    .slice(0, 6)
+  const progress = useAppStore(state => state.lessonProgress)
+  const allLessons = tutorial.lessons
+  const total = allLessons.length
+  const completed = progress[id] ?? []
+  const pct = total > 0 ? Math.round((completed.length / total) * 100) : 0
+  const isStarted = completed.length > 0
+  const isCompleted = completed.length >= total && total > 0
+  const nextLesson = allLessons.find((l) => !completed.includes(l.id))
 
   return (
     <div className="space-y-6">
-      {/* Sticky Progress Bar */}
-      <motion.div
-        className="fixed top-16 left-0 right-0 z-40 h-1 pointer-events-none"
-        style={{ opacity: stickyProgress }}
-      >
-        <motion.div
-          className="h-full"
-          style={{ background: 'var(--accent)', width: '65%' }}
-          initial={{ width: 0 }}
-          animate={{ width: '65%' }}
-        />
-      </motion.div>
-
-      {/* Video Player Section */}
+      {/* Hero Section */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        ref={playerContainerRef}
-        className="relative"
+        className="relative overflow-hidden"
+        style={{ height: 280 }}
       >
-        <div className="aspect-video rounded-xl overflow-hidden" style={{ background: 'var(--glass-bg)' }}>
-          {embedUrl ? (
-            <iframe
-              ref={videoRef}
-              src={`${embedUrl}${embedUrl.includes('?') ? '&' : '?'}autoplay=0&controls=1&modestbranding=1&rel=0&enablejsapi=1`}
-              title={tutorial.title}
-              className="w-full h-full"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-              allowFullScreen
-            />
-          ) : (
-            <div className="w-full h-full flex items-center justify-center glass">
-              <div className="text-center">
-                <ExternalLink className="mx-auto text-[var(--text-faint)] mb-3" size={48} />
-                <p className="text-[var(--text-muted)]">Video player not available for this provider</p>
-                <Button className="mt-4" onClick={() => window.open(tutorial.videoUrl, '_blank')}>
-                  <ExternalLink size={16} className="mr-1" /> Watch on Source
-                </Button>
-              </div>
-            </div>
-          )}
-        </div>
+        <motion.div
+          className="absolute inset-0 bg-gradient-to-br"
+          style={{ background: tutorial.gradient }}
+          animate={{ opacity: [0.3, 0.4, 0.3] }}
+          transition={{ duration: 8, repeat: Infinity }}
+        />
+        <motion.div className="absolute inset-0" style={{ opacity: 1, filter: `blur(20px)` }}>
+          <div className="absolute inset-0 bg-gradient-to-t from-[var(--bg)] via-transparent to-transparent" />
+        </motion.div>
 
-        {/* Video Info Overlay */}
-        <div className="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-black/80 via-black/20 to-transparent">
-          <div className="flex items-start justify-between gap-4">
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-2 mb-1">
-                <Badge variant="subtle" className="capitalize">{tutorial.difficulty}</Badge>
-                <Badge variant="subtle">{tutorial.category}</Badge>
-                {tutorial.featured && <Badge variant="default"><Star size={10} className="mr-1" /> Featured</Badge>}
-                {tutorial.trending && <Badge variant="default"><Star size={10} className="mr-1" /> Trending</Badge>}
-              </div>
-              <h1 className="text-xl font-bold text-white mb-1 truncate">{tutorial.title}</h1>
-              <div className="flex items-center gap-4 text-white/80 text-sm">
-                <span className="flex items-center gap-1"><Eye size={14} /> {formatNumber(tutorial.views)} views</span>
-                <span className="flex items-center gap-1"><Clock size={14} /> {tutorial.duration}</span>
-                <span className="flex items-center gap-1">{timeAgo(tutorial.publishedAt)}</span>
-              </div>
-            </div>
-            <div className="flex items-center gap-2">
-              <Button variant="ghost" size="sm" className="p-2" onClick={() => toggleSavedTutorial(tutorial.id)} aria-label={isBookmarked ? 'Remove bookmark' : 'Bookmark'}>
-                {isBookmarked ? <BookmarkCheck size={20} className="text-yellow-400" /> : <Bookmark size={20} />}
-              </Button>
-              <Button variant="ghost" size="sm" className="p-2" onClick={handleShare} aria-label="Share">
-                <Share2 size={20} />
-              </Button>
-              <Button variant="ghost" size="sm" className="p-2" onClick={handleFullscreen} aria-label={fullscreen ? 'Exit fullscreen' : 'Fullscreen'}>
-                {fullscreen ? <Minimize size={20} /> : <Maximize size={20} />}
-              </Button>
-            </div>
+        <div className="relative h-full p-6 lg:p-8 flex flex-col justify-end">
+          <div className="flex items-center gap-2 mb-3">
+            <Badge variant="default"><Star size={12} className="mr-1" /> Featured</Badge>
+            <Badge variant="outline"><TrendingUp size={12} className="mr-1" /> Trending</Badge>
+            <Badge variant="subtle" className="capitalize">{tutorial.level.toLowerCase()}</Badge>
+            <Badge variant="subtle">{tutorial.category}</Badge>
+          </div>
+          <h1 className="text-3xl lg:text-4xl font-bold text-white mb-3">{tutorial.title}</h1>
+          <p className="text-white/90 text-lg max-w-2xl mb-4">{tutorial.shortDescription}</p>
+          <div className="flex flex-wrap items-center gap-4 text-white/80 text-sm">
+            <span className="flex items-center gap-1"><Clock size={14} /> {tutorial.estimatedTime}</span>
+            <span className="flex items-center gap-1"><Zap size={14} /> +{tutorial.xpReward} XP</span>
+            <span className="flex items-center gap-1"><Users size={14} /> {formatNumber(tutorial.learners)} learners</span>
           </div>
         </div>
+
+        {/* Progress ring */}
+        {isStarted && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="absolute bottom-6 right-6"
+          >
+            <div className="relative size-24">
+              <svg className="size-24 -rotate-90">
+                <circle cx="48" cy="48" r="40" fill="none" stroke="white/20" strokeWidth="6" />
+                <motion.circle
+                  cx="48"
+                  cy="48"
+                  r="40"
+                  fill="none"
+                  stroke="white"
+                  strokeWidth="6"
+                  strokeLinecap="round"
+                  strokeDasharray={251.2}
+                  strokeDashoffset={251.2 - (pct / 100) * 251.2}
+                  initial={{ strokeDashoffset: 251.2 }}
+                  animate={{ strokeDashoffset: 251.2 - (pct / 100) * 251.2 }}
+                  transition={{ duration: 1, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                />
+              </svg>
+              <div className="absolute inset-0 flex items-center justify-center">
+                <span className="text-white font-bold text-xl">{pct}%</span>
+              </div>
+            </div>
+          </motion.div>
+        )}
       </motion.div>
 
       {/* Main Content */}
-      <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
+      <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
         <div className="space-y-6">
-          {/* Description & Actions */}
+          {/* About */}
           <motion.section
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             className="glass-strong rounded-xl p-6"
           >
-            <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
-              <div className="flex-1">
-                <div className="flex items-center gap-3 mb-3">
-                  <Avatar name={tutorial.creator.displayName} size={40} src={tutorial.creator.avatarUrl} ring />
-                  <div>
-                    <p className="font-semibold text-[var(--text)]">{tutorial.creator.displayName}</p>
-                    <p className="text-sm text-[var(--text-muted)]">@{tutorial.creator.username} · {tutorial.creator.tutorialsPublished} tutorials</p>
-                  </div>
-                  <Button variant="secondary" size="sm" className="ml-auto shrink-0">Follow</Button>
+            <CardTitle className="text-xl mb-4">About this tutorial</CardTitle>
+            <div className="prose prose-invert max-w-none text-[var(--text-muted)]">
+              <p className="mb-4">{tutorial.description}</p>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <h4 className="font-semibold text-[var(--text)] mb-2">What you'll learn</h4>
+                  <ul className="space-y-1 text-sm">
+                    {tutorial.objectives.map((o, i) => (
+                      <li key={i} className="flex items-center gap-2 text-[var(--text-muted)]">
+                        <CheckCircle size={14} className="text-[var(--accent)]" />
+                        {o}
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-
-                <div className="prose prose-invert max-w-none text-[var(--text-muted)]">
-                  <p className="mb-4">{tutorial.description}</p>
-
-                  <div className="grid gap-4 sm:grid-cols-2 mb-4">
-                    <div>
-                      <h4 className="font-semibold text-[var(--text)] mb-2">Tags</h4>
-                      <div className="flex flex-wrap gap-2">
-                        {tutorial.tags.map((tag, i) => (
-                          <Badge key={i} variant="subtle" className="cursor-pointer hover:bg-[var(--accent-soft)] hover:text-[var(--accent)]">
-                            #{tag}
-                          </Badge>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div>
-                      <h4 className="font-semibold text-[var(--text)] mb-2">Related Skills</h4>
-                      <div className="flex flex-wrap gap-2">
-                        {tutorial.relatedSkillIds.slice(0, 4).map((skillId, i) => (
-                          <Badge key={i} variant="subtle" className="cursor-pointer hover:bg-[var(--accent-soft)] hover:text-[var(--accent)]">
-                            {skillId}
-                          </Badge>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
+                <div>
+                  <h4 className="font-semibold text-[var(--text)] mb-2">Prerequisites</h4>
+                  <ul className="space-y-1 text-sm">
+                    {tutorial.prerequisites.length > 0 ? (
+                      tutorial.prerequisites.map((p, i) => (
+                        <li key={i} className="flex items-center gap-2 text-[var(--text-muted)]">
+                          <CheckCircle size={14} className="text-[var(--accent)]" />
+                          {p}
+                        </li>
+                      ))
+                    ) : (
+                      <li className="text-[var(--text-faint)]">No prerequisites required</li>
+                    )}
+                  </ul>
                 </div>
-              </div>
-
-              <div className="flex flex-wrap gap-2 shrink-0">
-                <Button onClick={handlePlayPause} className="flex-1 sm:flex-none" style={{ background: 'var(--accent)' }}>
-                  {isPlaying ? <Pause size={18} className="mr-1" /> : <PlayCircle size={18} className="mr-1" />}
-                  {isPlaying ? 'Pause' : 'Play'}
-                </Button>
-                <Button variant="secondary" onClick={() => { /* toggle like */ }}>
-                  <ThumbsUp size={18} className="mr-1" />
-                  <span className="hidden sm:inline">Like</span>
-                </Button>
-                <Button variant="ghost" onClick={() => { /* dislike */ }}>
-                  <ThumbsDown size={18} />
-                </Button>
-                <Button variant="ghost" onClick={handleShare}>
-                  <Share2 size={18} />
-                </Button>
               </div>
             </div>
           </motion.section>
 
-          {/* Comments Section */}
+          {/* Lessons */}
           <motion.section
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.05 }}
             className="glass-strong rounded-xl p-6"
           >
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-xl font-semibold text-[var(--text)]">Comments</h2>
-              <Button variant="ghost" size="sm" onClick={() => setShowComments(!showComments)}>
-                {showComments ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
-              </Button>
-            </div>
-
-            <AnimatePresence>
-              {showComments && (
-                <motion.div
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: 'auto' }}
-                  exit={{ opacity: 0, height: 0 }}
-                  className="space-y-4"
-                >
-                  {/* Add Comment */}
-                  <div className="flex gap-3">
-                    <Avatar name={currentUser.displayName} size={36} src={currentUser.avatarUrl} />
-                    <div className="flex-1">
-                      <textarea
-                        value={commentText}
-                        onChange={e => setCommentText(e.target.value)}
-                        placeholder="Add a comment..."
-                        className="w-full px-4 py-3 rounded-lg bg-[var(--glass-bg)] border border-[var(--glass-border)] text-[var(--text)] placeholder-[var(--text-faint)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)] resize-none min-h-[80px]"
-                        rows={3}
-                      />
-                      <div className="flex items-center justify-end gap-2 mt-2">
-                        <Button variant="ghost" size="sm">Cancel</Button>
-                        <Button onClick={handleAddComment} disabled={!commentText.trim()}>
-                          <Send size={16} className="mr-1" /> Comment
-                        </Button>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Comments List */}
-                  <div className="space-y-4">
-                    {tutorial.creator.id === 'u1' ? (
-                      <CommentItem
-                        author={MOCK_USERS[2]}
-                        content="This tutorial helped me understand the concept perfectly. The visual examples were particularly clear."
-                        postedAt="2 days ago"
-                        likes={12}
-                        replies={2}
-                      />
-                    ) : null}
-                    {tutorial.creator.id === 'u2' ? (
-                      <CommentItem
-                        author={MOCK_USERS[4]}
-                        content="Great explanation! Could you make a follow-up on advanced patterns?"
-                        postedAt="1 week ago"
-                        likes={8}
-                        replies={1}
-                      />
-                    ) : null}
-                    <div className="text-center py-4 text-[var(--text-muted)]">
-                      <p>No more comments yet. Be the first to comment!</p>
-                    </div>
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </motion.section>
-
-          {/* Related Tutorials */}
-          <motion.section
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
-            className="glass-strong rounded-xl p-6"
-          >
-            <h2 className="text-xl font-semibold text-[var(--text)] mb-4">Related tutorials</h2>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {relatedTutorials.map((t, i) => (
-                <RelatedTutorialCard key={t.id} tutorial={t} index={i} />
+            <CardTitle className="text-xl">Lesson Plan</CardTitle>
+            <div className="space-y-4">
+              {tutorial.lessons.map((lesson) => (
+                <LessonItem
+                  key={lesson.id}
+                  lesson={lesson}
+                  skillId={id}
+                  completed={progress[id]?.includes(lesson.id) ?? false}
+                  onToggle={toggleLesson}
+                />
               ))}
             </div>
           </motion.section>
@@ -337,151 +187,148 @@ export function TutorialView() {
 
         {/* Sidebar */}
         <div className="space-y-6">
-          {/* Up Next */}
+          {/* Progress & XP */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             className="glass-strong rounded-xl p-6 sticky top-24"
           >
-            <h3 className="text-lg font-semibold text-[var(--text)] mb-4">Up next</h3>
+            <h3 className="font-semibold text-[var(--text)] mb-4">Progress</h3>
             <div className="space-y-3">
-              {relatedTutorials.slice(0, 5).map((t) => (
-                <UpNextItem key={t.id} tutorial={t} />
-              ))}
+              <div className="flex justify-between text-sm text-[var(--text-muted)]">
+                <span>Completed</span>
+                <span className="font-medium text-[var(--text)]">{completed.length} / {total}</span>
+              </div>
+              <Progress value={completed.length} max={total} size={8} color="var(--accent)" />
+              <div className="flex justify-between text-xs text-[var(--text-muted)]">
+                <span>Progress</span>
+                <span className="font-medium text-[var(--text)]">{pct}%</span>
+              </div>
+              {isStarted && (
+                <div className="flex items-center gap-2 text-xs text-[var(--accent)]">
+                  <Star size={12} /> {formatNumber(tutorial.xpReward)} XP available
+                </div>
+              )}
             </div>
+
+            {isCompleted && (
+              <Button
+                variant="primary"
+                className="w-full py-3 text-lg font-medium transition-all duration-300"
+                onClick={() => navigate('/xp')}
+              >
+                <Star size={20} className="mr-2" /> View My XP & Leaderboard
+              </Button>
+            )}
           </motion.div>
 
-          {/* Creator Info */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.05 }}
-            className="glass-strong rounded-xl p-6"
-          >
-            <div className="flex items-center gap-4">
-              <Avatar name={tutorial.creator.displayName} size={56} src={tutorial.creator.avatarUrl} />
-              <div className="flex-1 min-w-0">
-                <p className="font-semibold text-[var(--text)]">{tutorial.creator.displayName}</p>
-                <p className="text-sm text-[var(--text-muted)]">@{tutorial.creator.username}</p>
-                <div className="mt-2 flex flex-wrap gap-2">
-                  {tutorial.creator.social.map((s, i) => (
-                    <a key={i} href={s.url} target="_blank" rel="noopener noreferrer" className="text-xs text-[var(--text-muted)] hover:text-[var(--accent)] flex items-center gap-1">
-                      {s.label}
-                    </a>
-                  ))}
+          {/* Creator & Stats */}
+          {(!isCompleted || total > 3) && (
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.1 }}
+              className="glass-strong rounded-xl p-6"
+            >
+              <h3 className="font-semibold text-[var(--text)] mb-4">Created by</h3>
+              <div className="flex items-center gap-4">
+                <Avatar name={tutorial.creator.displayName} size={56} src={tutorial.creator.avatarUrl} />
+                <div>
+                  <p className="font-semibold text-[var(--text)]">{tutorial.creator.displayName}</p>
+                  <p className="text-sm text-[var(--text-muted)]">@{tutorial.creator.username}</p>
+                  <div className="mt-2 flex items-center gap-3 text-xs text-[var(--text-faint)]">
+                    <span className="flex items-center gap-1"><Users size={12} /> {formatNumber(tutorial.creator.followers)} followers</span>
+                    <span className="flex items-center gap-1"><Trophy size={12} /> {tutorial.creator.skillsPublished} skills</span>
+                  </div>
                 </div>
               </div>
-            </div>
-            <div className="mt-4 grid grid-cols-3 gap-4 text-center">
-              <div>
-                <p className="text-2xl font-bold text-[var(--text)]">{formatNumber(tutorial.creator.tutorialViews)}</p>
-                <p className="text-xs text-[var(--text-faint)]">Views</p>
+            </motion.div>
+          )}
+
+          {/* Related Tutorials */}
+          {tutorial.relatedTutorialIds && tutorial.relatedTutorialIds.length > 0 && (
+            <motion.section
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.15 }}
+              className="glass-strong rounded-xl p-6"
+            >
+              <CardTitle className="text-xl mb-4">Related tutorials</CardTitle>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {tutorial.relatedTutorialIds
+                  .map((rid) => tutorialById(rid))
+                  .filter(Boolean)
+                  .map((t) => (
+                    <Link
+                      key={t!.id}
+                      to={`/tutorials/${t!.id}`}
+                      className="glass rounded-lg p-4 flex items-center gap-3 hover:bg-[var(--accent-soft)] transition-colors group"
+                    >
+                      <div
+                        className="flex-shrink-0 flex h-10 w-10 items-center justify-center rounded-xl"
+                        style={{ background: t!.gradient }}
+                      >
+                        <span className="text-white text-lg">{t!.icon}</span>
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="font-medium text-[var(--text)] truncate">{t!.title}</p>
+                        <p className="text-xs text-[var(--text-faint)]">{t!.category} • {t!.estimatedTime}</p>
+                      </div>
+                      <ArrowRight size={18} className="text-[var(--text-faint)] group-hover:text-[var(--accent)] transition-colors" />
+                    </Link>
+                  ))}
               </div>
-              <div>
-                <p className="text-2xl font-bold text-[var(--text)]">{formatNumber(tutorial.creator.followers)}</p>
-                <p className="text-xs text-[var(--text-faint)]">Followers</p>
-              </div>
-              <div>
-                <p className="text-2xl font-bold text-[var(--text)]">{tutorial.creator.tutorialsPublished}</p>
-                <p className="text-xs text-[var(--text-faint)]">Tutorials</p>
-              </div>
-            </div>
-            <Button variant="secondary" className="w-full mt-4">Follow</Button>
-          </motion.div>
+            </motion.section>
+          )}
         </div>
       </div>
     </div>
   )
 }
 
-function CommentItem({ author, content, postedAt, likes, replies }: { author: typeof MOCK_USERS[0]; content: string; postedAt: string; likes: number; replies: number }) {
-  return (
-    <div className="flex gap-3">
-      <Avatar name={author.displayName} size={32} src={author.avatarUrl} />
-      <div className="flex-1">
-        <div className="flex items-center gap-2 mb-1">
-          <p className="font-medium text-[var(--text)]">{author.displayName}</p>
-          <span className="text-xs text-[var(--text-faint)]">@{author.username}</span>
-          <span className="text-xs text-[var(--text-faint)]">·</span>
-          <time className="text-xs text-[var(--text-faint)]">{postedAt}</time>
-        </div>
-        <p className="text-[var(--text-muted)]">{content}</p>
-        <div className="flex items-center gap-4 mt-2">
-          <Button variant="ghost" size="sm" className="p-1 h-auto gap-1">
-            <ThumbsUp size={14} /> {likes}
-          </Button>
-          <Button variant="ghost" size="sm" className="p-1 h-auto gap-1">
-            <MessageSquare size={14} /> {replies} replies
-          </Button>
-          <Button variant="ghost" size="sm" className="p-1 h-auto">
-            <MoreHorizontal size={14} />
-          </Button>
-        </div>
-      </div>
-    </div>
-  )
-}
+function LessonItem({
+  lesson,
+  skillId,
+  completed,
+  onToggle,
+}: {
+  lesson: Lesson
+  skillId: string
+  completed: boolean
+  onToggle: (skillId: string, lessonId: string) => boolean
+}) {
+  const typeIcons: Record<string, React.ElementType> = {
+    video: PlayCircle,
+    reading: BookOpen,
+    practice: Target,
+    quiz: HelpCircle,
+  }
+  const Icon = typeIcons[lesson.type] || BookOpen
 
-function RelatedTutorialCard({ tutorial, index }: { tutorial: VideoTutorial; index: number }) {
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: index * 0.02 }}
-      className="glass rounded-xl overflow-hidden group hover:shadow-[var(--shadow-lg)] transition-shadow cursor-pointer"
-      onClick={() => { window.location.href = `/tutorials/${tutorial.id}`; }}
-    >
-      <div className="relative aspect-video overflow-hidden" style={{ background: 'var(--glass-bg)' }}>
-        {tutorial.thumbnailUrl ? (
-          <img src={tutorial.thumbnailUrl} alt="" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
-        ) : (
-          <div className="absolute inset-0 flex items-center justify-center">
-            <PlayCircle size={48} className="text-[var(--text-faint)]" />
-          </div>
-        )}
-        <span className="absolute bottom-2 right-2 bg-black/80 text-white text-xs px-2 py-1 rounded">
-          {tutorial.duration}
-        </span>
-      </div>
-      <div className="p-3 space-y-2">
-        <div className="flex items-center gap-1 flex-wrap">
-          <Badge variant="subtle" className="capitalize text-xs">{tutorial.difficulty}</Badge>
-          <Badge variant="subtle" className="text-xs">{tutorial.category}</Badge>
-        </div>
-        <h4 className="font-medium text-[var(--text)] line-clamp-2 group-hover:text-[var(--accent)] transition-colors text-sm">
-          {tutorial.title}
-        </h4>
-        <p className="text-xs text-[var(--text-faint)] flex items-center gap-1">
-          <Eye size={10} /> {formatNumber(tutorial.views)} views
-        </p>
-      </div>
-    </motion.div>
-  )
-}
-
-function UpNextItem({ tutorial }: { tutorial: VideoTutorial }) {
   return (
     <button
       type="button"
-      onClick={() => { window.location.href = `/tutorials/${tutorial.id}`; }}
-      className="w-full flex gap-3 p-2 rounded-lg hover:bg-[var(--accent-soft)] transition-colors text-left"
+      onClick={() => { onToggle(skillId, lesson.id); window.location.href = `/tutorials/${skillId}/learn/${lesson.id}`; }}
+      className="w-full flex items-center gap-3 p-3 rounded-lg hover:bg-[var(--accent-soft)] transition-colors text-left group"
     >
-      <div className="relative flex-shrink-0 w-24 aspect-video rounded-lg overflow-hidden" style={{ background: 'var(--glass-bg)' }}>
-        {tutorial.thumbnailUrl ? (
-          <img src={tutorial.thumbnailUrl} alt="" className="w-full h-full object-cover" />
+      <div className="flex-shrink-0 flex h-10 w-10 items-center justify-center rounded-lg"
+        style={{ background: completed ? 'var(--accent-soft)' : 'var(--glass-bg)' }}
+      >
+        {completed ? (
+          <CheckCircle size={18} className="text-[var(--accent)]" />
         ) : (
-          <div className="absolute inset-0 flex items-center justify-center">
-            <PlayCircle size={24} className="text-[var(--text-faint)]" />
-          </div>
+          <Icon size={18} className="text-[var(--text-muted)]" />
         )}
-        <span className="absolute bottom-1 right-1 bg-black/80 text-white text-[10px] px-1 py-0.5 rounded">
-          {tutorial.duration}
-        </span>
       </div>
       <div className="flex-1 min-w-0">
-        <p className="font-medium text-sm text-[var(--text)] truncate">{tutorial.title}</p>
-        <p className="text-xs text-[var(--text-faint)]">{tutorial.creator.displayName}</p>
+        <p className="font-medium text-[var(--text)] truncate">{lesson.title}</p>
+        <p className="text-xs text-[var(--text-faint)] flex items-center gap-2">
+          <span className="capitalize">{lesson.type}</span>
+          <span>•</span>
+          <span>{lesson.duration}</span>
+        </p>
       </div>
+      {completed && <CheckCircle size={20} className="text-[var(--accent)]" />}
     </button>
   )
 }

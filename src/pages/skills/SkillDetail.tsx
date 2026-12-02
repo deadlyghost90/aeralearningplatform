@@ -58,10 +58,6 @@ export function SkillDetail() {
   const isCompleted = completed >= total && total > 0
   const nextLesson = allLessons.find((l) => !progress.includes(l.id))
 
-  const { scrollY } = useScroll()
-  const headerOpacity = useTransform(scrollY, [0, 200], [1, 0])
-  const headerBlur = useTransform(scrollY, [0, 100], [0, 20])
-
   return (
     <div className="space-y-6">
       {/* Hero Section */}
@@ -77,13 +73,13 @@ export function SkillDetail() {
           animate={{ opacity: [0.3, 0.4, 0.3] }}
           transition={{ duration: 8, repeat: Infinity }}
         />
-        <motion.div className="absolute inset-0" style={{ opacity: headerOpacity, filter: `blur(${headerBlur}px)` }}>
+        <motion.div className="absolute inset-0" style={{ opacity: 1, filter: `blur(20px)` }}>
           <div className="absolute inset-0 bg-gradient-to-t from-[var(--bg)] via-transparent to-transparent" />
         </motion.div>
 
         <div className="relative h-full p-6 lg:p-8 flex flex-col justify-end">
           <div className="flex items-center gap-2 mb-3">
-            {skill.featured && <Badge variant="default"><Star size={12} className="mr-1" /> Featured</Badge>}
+            {skill.featured && <Badge variant="default"><Star size={12} className="mr-1" /> Featured}</Badge>
             {skill.trending && <Badge variant="outline"><TrendingUp size={12} className="mr-1" /> Trending</Badge>}
             <Badge variant="subtle" className="capitalize">{skill.difficulty.toLowerCase()}</Badge>
             <Badge variant="subtle">{skill.category}</Badge>
@@ -388,7 +384,7 @@ function ChapterAccordion({
         </div>
         <div className="flex items-center gap-3">
           {someDone && !allDone && <Badge variant="subtle" className="text-xs">In Progress</Badge>}
-          {allDone && <Badge variant="default" className="text-xs"><CheckCircle size={10} className="mr-1" /> Complete</Badge>}
+          {allDone && <Badge variant="default" className="text-xs"><CheckCircle size={10} className="mr-1" /> Complete}</Badge>
           <ChevronDown size={18} className={cn('text-[var(--text-faint)]', open && 'rotate-180')} />
         </div>
       </button>
@@ -461,4 +457,3 @@ function LessonRow({
     </button>
   )
 }
-

@@ -33,23 +33,18 @@ export function Login() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background px-4 py-12">
-      {/* Decorative background */}
-      <div className="fixed inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-40 -right-40 w-96 h-96 rounded-full bg-indigo-500/10 blur-3xl" />
-        <div className="absolute -bottom-40 -left-40 w-96 h-96 rounded-full bg-violet-500/10 blur-3xl" />
-      </div>
-
+    <div className="min-h-screen bg-[var(--bg)] text-[var(--text)] flex items-center justify-center py-12">
       <motion.div
-        initial={{ opacity: 0, y: 16 }}
+        initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
+        transition={{ type: 'spring', stiffness: 200, damping: 25 }}
         className="relative w-full max-w-md"
       >
         {/* Logo */}
-        <div className="flex justify-center mb-6">
+        <div className="flex justify-center mb-8">
           <Link to="/" className="flex items-center gap-3 group">
             <div className="relative flex h-10 w-10 items-center justify-center rounded-xl overflow-hidden shadow-lg">
-              <div className="absolute inset-0 bg-gradient-to-br from-indigo-500 via-violet-500 to-purple-600" />
+              <div className="absolute inset-0 bg-gradient-to-br from-indigo-600 via-violet-500 to-purple-600" />
               <span className="relative text-white font-bold text-xl tracking-tight">A</span>
             </div>
             <span className="text-xl font-semibold text-[var(--text)] group-hover:text-[var(--accent)] transition-colors">
@@ -58,18 +53,18 @@ export function Login() {
           </Link>
         </div>
 
-        <div className="glass-strong rounded-2xl p-8 border border-[var(--glass-border)] shadow-2xl">
-          <h1 className="text-2xl font-bold text-[var(--text)] mb-1">Welcome back</h1>
-          <p className="text-[var(--text-muted)] mb-6">Sign in to continue your learning journey</p>
+        <div className="glass-strong rounded-2xl p-8 border border-[var(--glass-border)] shadow-lg max-w-md w-full">
+          <h1 className="text-3xl font-bold text-[var(--text)] mb-2">Welcome back</h1>
+          <p className="text-[var(--text-muted)] mb-8">Sign in to continue your learning journey</p>
 
           {error && (
-            <div className="flex items-center gap-2 mb-4 p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-500 text-sm">
+            <div className="flex items-center gap-2 mb-4 p-3 rounded-xl bg-[var(--bg-accent-1)]/30 border border-red-500/20 text-red-400 text-sm">
               <AlertCircle size={16} className="flex-shrink-0" />
               {error}
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} className="space-y-5">
             <div>
               <label className="block text-sm font-medium text-[var(--text)] mb-1.5">Username</label>
               <div className="relative">
@@ -79,7 +74,7 @@ export function Login() {
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   className={cn(
-                    'w-full h-11 pl-10 pr-10 rounded-xl bg-[var(--glass-bg)] border border-[var(--glass-border)]',
+                    'w-full h-12 pl-10 pr-10 rounded-xl bg-[var(--glass-bg)] border border-[var(--glass-border)]',
                     'text-[var(--text)] placeholder-[var(--text-faint)] focus:border-[var(--accent)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/30',
                     'text-sm transition-colors'
                   )}
@@ -98,7 +93,7 @@ export function Login() {
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Enter your password"
                   className={cn(
-                    'w-full h-11 pl-10 pr-10 rounded-xl bg-[var(--glass-bg)] border border-[var(--glass-border)]',
+                    'w-full h-12 pl-10 pr-10 rounded-xl bg-[var(--glass-bg)] border border-[var(--glass-border)]',
                     'text-[var(--text)] placeholder-[var(--text-faint)] focus:border-[var(--accent)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/30',
                     'text-sm transition-colors'
                   )}
@@ -119,7 +114,7 @@ export function Login() {
                 <input type="checkbox" className="rounded border-[var(--glass-border)]" />
                 <span className="text-[var(--text-muted)]">Remember me</span>
               </label>
-              <button type="button" className="text-[var(--accent)] hover:underline">
+              <button type="button" className="text-[var(--accent)] hover:underline text-sm">
                 Forgot password?
               </button>
             </div>
@@ -134,18 +129,18 @@ export function Login() {
                 'Sign In'
               )}
             </Button>
+
+            <div className="mt-5 text-center text-sm text-[var(--text-muted)]">
+              Don't have an account?{' '}
+              <Link to="/register" className="text-[var(--accent)] hover:underline font-medium">
+                Sign up free
+              </Link>
+            </div>
+
+            <div className="mt-5 pt-5 border-t border-[var(--glass-border)] text-center text-xs text-[var(--text-faint)]">
+              Demo: username <span className="font-mono text-[var(--text-muted)]">demo</span>, any password
+            </div>
           </form>
-
-          <div className="mt-6 text-center text-sm text-[var(--text-muted)]">
-            Don't have an account?{' '}
-            <Link to="/register" className="text-[var(--accent)] hover:underline font-medium">
-              Sign up free
-            </Link>
-          </div>
-
-          <div className="mt-4 p-3 rounded-xl bg-[var(--bg-accent-1)]/40 border border-[var(--glass-border)] text-xs text-[var(--text-faint)]">
-            Demo: username <span className="font-mono text-[var(--text-muted)]">demo</span>, any password
-          </div>
         </div>
       </motion.div>
     </div>

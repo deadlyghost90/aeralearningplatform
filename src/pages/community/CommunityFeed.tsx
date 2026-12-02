@@ -1,5 +1,5 @@
 import { motion, AnimatePresence } from 'framer-motion'
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useAppStore } from '@/features/state/AppStore'
 import type { CommunityPost, AppNotification } from '@/types'
@@ -82,7 +82,6 @@ export function CommunityFeed() {
 
   const handleCreatePost = () => {
     if (!newPostContent.trim()) return
-    // No store-level addPost in this prototype — reset and close (demo behaviour).
     setNewPostContent('')
     setShowCreateModal(false)
   }
@@ -93,6 +92,10 @@ export function CommunityFeed() {
     setReplyContent('')
     setReplyingTo(null)
   }
+
+  useEffect(() => {
+    document.title = `${filteredPosts.length} posts - Aera Learning`
+  }, [filteredPosts.length])
 
   if (isSinglePost && singlePost) {
     return (
@@ -109,195 +112,202 @@ export function CommunityFeed() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
       {/* Header */}
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
+        transition={{ type: 'spring', stiffness: 250, damping: 25 }}
+        className="border-b border-[var(--glass-border)] bg-[var(--bg)]/80 backdrop-blur-sm fixed top-0 left-0 right-0 z-50"
       >
-        <div>
-          <h1 className="text-2xl font-bold text-[var(--text)]">Community</h1>
-          <p className="mt-1 text-[var(--text-muted)]">
-            Connect with learners, share progress, and ask questions
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <Button variant="secondary" size="sm" onClick={() => setShowNotifications(true)}>
-            <Bell size={18} className="mr-1" />
-            Notifications
-            {unreadCount > 0 && (
-              <span className="ml-1 px-1.5 py-0.5 text-xs bg-[var(--danger)] text-white rounded-full">
-                {unreadCount}
-              </span>
-            )}
-          </Button>
-          <Button onClick={() => setShowCreateModal(true)}>
-            <Plus size={18} className="mr-1" />
-            Create Post
-          </Button>
-        </div>
-      </motion.div>
-
-      {/* Tabs */}
-      <motion.div
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.05 }}
-        className="glass-strong rounded-xl p-1"
-      >
-        <div className="flex gap-1" role="tablist">
-          {(['all', 'following', 'trending'] as const).map((t) => (
-            <button
-              key={t}
-              role="tab"
-              aria-selected={tab === t}
-              onClick={() => setTab(t)}
-              className={cn(
-                'flex flex-1 items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all',
-                tab === t
-                  ? 'bg-[var(--accent)] text-white shadow-lg'
-                  : 'text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--glass-bg)]'
+        <div className="max-w-7xl mx-auto flex h-16 items-center justify-between px-6">
+          <div className="flex items-center gap-3">
+            <div className="relative flex h-9 w-9 items-center justify-center rounded-xl overflow-hidden">
+              <div className="absolute inset-0 bg-gradient-to-br from-indigo-600 via-violet-500 to-purple-600" />
+              <span className="relative text-white font-bold text-xl tracking-tight">A</span>
+            </div>
+            <span className="font-semibold text-[var(--text)]">Aera Learning</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <Button variant="secondary" size="sm" onClick={() => setShowNotifications(true)}>
+              <Bell size={18} className="mr-1" />
+              Notifications
+              {unreadCount > 0 && (
+                <span className="ml-1 px-1.5 py-0.5 text-xs bg-[var(--accent)] text-white rounded-full">
+                  {unreadCount}
+                </span>
               )}
-            >
-              {t === 'all' && <Users size={16} />}
-              {t === 'following' && <Heart size={16} />}
-              {t === 'trending' && <RotateCcw size={16} />}
-              {t.charAt(0).toUpperCase() + t.slice(1)}
-            </button>
-          ))}
-        </div>
-      </motion.div>
-
-      {/* Sort */}
-      <motion.div
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.1 }}
-        className="flex items-center justify-between"
-      >
-        <p className="text-sm text-[var(--text-muted)]">
-          {filteredPosts.length} post{filteredPosts.length !== 1 ? 's' : ''}
-        </p>
-        <Dropdown
-          trigger={
-            <Button variant="ghost" size="sm" className="gap-1">
-              <Filter size={14} />
-              <span>{sort === 'new' ? 'Newest' : sort === 'top' ? 'Top' : 'Hot'}</span>
-              <ChevronDown size={12} />
             </Button>
-          }
-          items={[
-            { label: 'Newest', onClick: () => setSort('new') },
-            { label: 'Top', onClick: () => setSort('top') },
-            { label: 'Hot', onClick: () => setSort('hot') },
-          ]}
-          align="end"
-        />
-      </motion.div>
-
-      {/* Feed */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.15 }}
-        className="space-y-4"
-      >
-        {filteredPosts.map((post, i) => (
-          <PostCard
-            key={post.id}
-            post={post}
-            index={i}
-            onNavigate={() => navigate(`/community/post/${post.id}`)}
-            onLike={() => togglePostLike(post.id)}
-            onComment={() => setReplyingTo(replyingTo === post.id ? null : post.id)}
-            onShare={() => {
-              try {
-                navigator.share?.({ text: post.content.slice(0, 100) })
-              } catch {
-                /* ignore */
-              }
-            }}
-            onBookmark={() => {}}
-            onReport={() => {}}
-            replyingTo={replyingTo}
-            replyContent={replyContent}
-            setReplyContent={setReplyContent}
-            onReplySubmit={() => handleAddComment(post.id)}
-            expanded={expandedPost === post.id}
-            onToggleExpand={() => setExpandedPost(expandedPost === post.id ? null : post.id)}
-            currentUser={currentUser}
-          />
-        ))}
-
-        {filteredPosts.length === 0 && (
-          <div className="glass-strong rounded-xl p-12 text-center">
-            <MessageSquare className="mx-auto text-[var(--text-faint)] mb-3" size={48} />
-            <p className="text-[var(--text-muted)]">No posts yet</p>
-            <p className="text-sm text-[var(--text-faint)] mt-1">Be the first to share something!</p>
-            <Button className="mt-4" onClick={() => setShowCreateModal(true)}>
-              <Plus size={16} className="mr-1" /> Create Post
+            <Button onClick={() => setShowCreateModal(true)}>
+              <Plus size={18} className="mr-1" />
+              Create Post
             </Button>
           </div>
-        )}
+        </div>
       </motion.div>
 
-      {/* Create Post Modal */}
-      <Modal open={showCreateModal} onClose={() => setShowCreateModal(false)} title="Create Post" size="lg">
-        <div className="space-y-4">
-          <div className="flex gap-3">
-            <Avatar name={currentUser.displayName} size={40} src={currentUser.avatarUrl} />
-            <div className="flex-1">
-              <textarea
-                value={newPostContent}
-                onChange={(e) => setNewPostContent(e.target.value)}
-                placeholder="What's on your mind? Share your progress, ask a question, or help others..."
-                className="w-full min-h-[120px] p-3 rounded-lg bg-[var(--glass-bg)] border border-[var(--glass-border)] text-[var(--text)] placeholder-[var(--text-faint)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)] resize-none"
-                rows={5}
-              />
-              <div className="flex items-center gap-3 text-xs text-[var(--text-muted)]">
-                <span className="flex items-center gap-1">
-                  <Hash size={13} /> #tag
-                </span>
-                <span className="flex items-center gap-1">
-                  <AtSign size={13} /> @mention
-                </span>
+      {/* Main Content */}
+      <div class="pt-20 pb-12">
+        {/* Tabs */}
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.05, type: 'spring', stiffness: 250, damping: 25 }}
+          className="glass-strong rounded-xl p-1.5 mb-6"
+        >
+          <div className="flex gap-1" role="tablist">
+            {(['all', 'following', 'trending'] as const).map((t) => (
+              <button
+                key={t}
+                role="tab"
+                aria-selected={tab === t}
+                onClick={() => setTab(t)}
+                className={cn(
+                  'flex flex-1 items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all',
+                  tab === t
+                    ? 'bg-[var(--accent)] text-white shadow-lg'
+                    : 'text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--glass-bg)]'
+                )}
+              >
+                {t === 'all' && <Users size={16} />}
+                {t === 'following' && <Heart size={16} />}
+                {t === 'trending' && <RotateCcw size={16} />}
+                {t.charAt(0).toUpperCase() + t.slice(1)}
+              </button>
+            ))}
+          </div>
+        </motion.div>
+
+        {/* Sort */}
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.1, type: 'spring', stiffness: 250, damping: 25 }}
+          className="flex items-center justify-between"
+        >
+          <p className="text-sm text-[var(--text-muted)]">
+            {filteredPosts.length} post{filteredPosts.length !== 1 ? 's' : ''}
+          </p>
+          <Dropdown
+            trigger={
+              <Button variant="ghost" size="sm" className="gap-1">
+                <Filter size={14} />
+                <span>{sort === 'new' ? 'Newest' : sort === 'top' ? 'Top' : 'Hot'}</span>
+                <ChevronDown size={12} />
+              </Button>
+            }
+            items={[
+              { label: 'Newest', onClick: () => setSort('new') },
+              { label: 'Top', onClick: () => setSort('top') },
+              { label: 'Hot', onClick: () => setSort('hot') },
+            ]}
+            align="end"
+          />
+        </motion.div>
+
+        {/* Feed */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.15, type: 'spring', stiffness: 250, damping: 25 }}
+          className="space-y-4"
+        >
+          {filteredPosts.map((post, i) => (
+            <PostCard
+              key={post.id}
+              post={post}
+              index={i}
+              onNavigate={() => navigate(`/community/post/${post.id}`)}
+              onLike={() => togglePostLike(post.id)}
+              onComment={() => setReplyingTo(replyingTo === post.id ? null : post.id)}
+              onShare={() => {
+                try {
+                  navigator.share?.({ text: post.content.slice(0, 100) })
+                } catch {
+                  /* ignore */
+                }
+              }}
+              onBookmark={() => {}}
+              onReport={() => {}}
+              replyingTo={replyingTo}
+              replyContent={replyContent}
+              setReplyContent={setReplyContent}
+              onReplySubmit={() => handleAddComment(post.id)}
+              expanded={expandedPost === post.id}
+              onToggleExpand={() => setExpandedPost(expandedPost === post.id ? null : post.id)}
+              currentUser={currentUser}
+            />
+          ))}
+
+          {filteredPosts.length === 0 && (
+            <div className="glass-strong rounded-xl p-12 text-center">
+              <MessageSquare className="mx-auto text-[var(--text-faint)] mb-3" size={48} />
+              <p className="text-[var(--text-muted)]">No posts yet</p>
+              <p className="text-sm text-[var(--text-faint)] mt-1">Be the first to share something!</p>
+              <Button className="mt-4" onClick={() => setShowCreateModal(true)}>
+                <Plus size={16} className="mr-1" /> Create Post
+              </Button>
+            </div>
+          )}
+        </motion.div>
+
+        {/* Create Post Modal */}
+        <Modal open={showCreateModal} onClose={() => setShowCreateModal(false)} title="Create Post" size="lg">
+          <div className="space-y-4">
+            <div className="flex gap-3">
+              <Avatar name={currentUser.displayName} size={40} src={currentUser.avatarUrl} />
+              <div className="flex-1">
+                <textarea
+                  value={newPostContent}
+                  onChange={(e) => setNewPostContent(e.target.value)}
+                  placeholder="What's on your mind? Share your progress, ask a question, or help others..."
+                  className="w-full min-h-[120px] p-3 rounded-lg bg-[var(--glass-bg)] border border-[var(--glass-border)] text-[var(--text)] placeholder-[var(--text-faint)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)] resize-none"
+                  rows={5}
+                />
+                <div className="flex items-center gap-3 text-xs text-[var(--text-muted)]">
+                  <span className="flex items-center gap-1">
+                    <Hash size={13} /> #tag
+                  </span>
+                  <span className="flex items-center gap-1">
+                    <AtSign size={13} /> @mention
+                  </span>
+                </div>
               </div>
             </div>
+            <div className="flex justify-end gap-2">
+              <Button variant="secondary" onClick={() => setShowCreateModal(false)}>
+                Cancel
+              </Button>
+              <Button onClick={handleCreatePost} disabled={!newPostContent.trim()}>
+                Post
+              </Button>
+            </div>
           </div>
-          <div className="flex justify-end gap-2">
-            <Button variant="secondary" onClick={() => setShowCreateModal(false)}>
-              Cancel
-            </Button>
-            <Button onClick={handleCreatePost} disabled={!newPostContent.trim()}>
-              Post
-            </Button>
-          </div>
-        </div>
-      </Modal>
+        </Modal>
 
-      {/* Notifications Modal */}
-      <Modal
-        open={showNotifications}
-        onClose={() => setShowNotifications(false)}
-        title="Notifications"
-        size="md"
-      >
-        <div className="space-y-2 max-h-96 overflow-y-auto">
-          {notifications.length === 0 ? (
-            <p className="text-center text-[var(--text-muted)] py-8">No notifications yet</p>
-          ) : (
-            notifications.map((n) => (
-              <NotificationItem key={n.id} notification={n} onClick={() => markNotificationRead(n.id)} />
-            ))
-          )}
-        </div>
-        <div className="flex justify-end pt-4 border-t border-[var(--glass-border)]">
-          <Button variant="secondary" onClick={() => setShowNotifications(false)}>
-            Close
-          </Button>
-        </div>
-      </Modal>
+        {/* Notifications Modal */}
+        <Modal
+          open={showNotifications}
+          onClose={() => setShowNotifications(false)}
+          title="Notifications"
+          size="md"
+        >
+          <div className="space-y-2 max-h-96 overflow-y-auto">
+            {notifications.length === 0 ? (
+              <p className="text-center text-[var(--text-muted)] py-8">No notifications yet</p>
+            ) : (
+              notifications.map((n) => (
+                <NotificationItem key={n.id} notification={n} onClick={() => markNotificationRead(n.id)} />
+              ))
+            )}
+          </div>
+          <div className="flex justify-end pt-4 border-t border-[var(--glass-border)]">
+            <Button variant="secondary" onClick={() => setShowNotifications(false)}>
+              Close
+            </Button>
+          </div>
+        </Modal>
+      </div>
     </div>
   )
 }
@@ -339,11 +349,11 @@ function PostCard({
     <motion.article
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: index * 0.03 }}
-      className="glass-strong rounded-xl overflow-hidden"
+      transition={{ delay: index * 0.03, type: 'spring', stiffness: 250, damping: 25 }}
+      className="glass-strong rounded-xl overflow-hidden hover:shadow-2xl transition-all"
       onClick={onNavigate}
     >
-      <div className="p-4 space-y-4">
+      <div className="p-5 space-y-4">
         {/* Header */}
         <div className="flex items-start gap-3">
           <Avatar name={post.author.displayName} size={44} src={post.author.avatarUrl} />

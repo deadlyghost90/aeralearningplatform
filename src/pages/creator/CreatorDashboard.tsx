@@ -1,229 +1,403 @@
-import { motion } from 'framer-motion'
-import { Link, useNavigate } from 'react-router-dom'
+import { motion, AnimatePresence } from 'framer-motion'
+import { useNavigate } from 'react-router-dom'
 import { useAppStore } from '@/features/state/AppStore'
-import { Avatar } from '@/components/ui/Avatar'
-import { Button } from '@/components/ui/Button'
-import { Badge } from '@/components/ui/Badge'
-import { Card, CardTitle, CardDescription } from '@/components/ui/Card'
+import { CURRENT_USER, MOCK_USERS } from '@/data/mock/users'
 import { cn } from '@/utils/cn'
 import { formatNumber, timeAgo } from '@/utils/format'
+import { Badge } from '@/components/ui/badge'
 import {
-  Rocket,
-  Plus,
-  BookOpen,
-  PlayCircle,
-  Wrench,
-  PencilLine,
-  Trash2,
-  Clock,
-  Eye,
+  Folder,
+  BarChart3,
   Users,
-  Sparkles,
+  Award,
+  Clock,
+  Rocket,
+  Palette,
 } from 'lucide-react'
 
-const KIND_META: Record<
-  'skill' | 'tutorial' | 'tool',
-  { label: string; icon: typeof BookOpen }
-> = {
-  skill: { label: 'Skill', icon: BookOpen },
-  tutorial: { label: 'Tutorial', icon: PlayCircle },
-  tool: { label: 'Tool', icon: Wrench },
-}
-
 export function CreatorDashboard() {
+  const { skillsCreated, totalXP, streak } = useAppStore()
   const navigate = useNavigate()
-  const { published, currentUser, removePublished, updatePublished } = useAppStore()
 
-  const publishedCount = published.filter((p) => p.status === 'published').length
-  const draftCount = published.filter((p) => p.status === 'draft').length
-  const pendingCount = published.filter((p) => p.status === 'pending').length
-  const total = published.length
+  const userCreatedSkills = MOCK_USERS[0].skillsCompleted
+    ? MOCK_USERS[0].skillsCompleted.map((id: string) =>
+        id.startsWith('skill-') ? id : `skill-${id}`
+      )
+    : []
 
-  const totalViews = publishedCount * 1240 + draftCount * 380
-  const totalFollowers = currentUser.level * 340
+  const user = MOCK_USERS[0]
 
-  const stats = [
-    { label: 'Published', value: publishedCount, icon: Rocket },
-    { label: 'In Review', value: pendingCount, icon: Clock },
-    { label: 'Drafts', value: draftCount, icon: PencilLine },
-    { label: 'Total Views', value: formatNumber(totalViews), icon: Eye },
+  // Calculate earnings from skills
+  const totalEarnings = user.createdProjects?.reduce(
+    (sum: number, proj: any) => sum + (proj.xpEarned || 0),
+    0
+  ) || 0
+
+  // Recent activity
+  const recentActivity = [
+    {
+      id: '1',
+      type: 'project_published',
+      title: 'Web Development Masterclass',
+      description: 'Published your first interactive course',
+      xp: 500,
+      timestamp: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000),
+    },
+    {
+      id: '2',
+      type: 'skill_mastered',
+      title: 'React Fundamentals',
+      description: 'Completed React fundamentals skill',
+      xp: 300,
+      timestamp: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000),
+    },
+    {
+      id: '3',
+      type: 'project_published',
+      title: 'Data Science Basics',
+      description: 'Published data science course',
+      xp: 400,
+      timestamp: new Date(Date.now() - 8 * 24 * 60 * 60 * 1000),
+    },
   ]
 
+  const rankForXp = user.xpProgress
+    ? {
+        current: {
+          name: 'Apprentice',
+          minXp: 0,
+        },
+        next: {
+          name: 'Journeyman',
+          minXp: 1000,
+        },
+      }
+    : {
+        current: { name: 'Novice', minXp: 0 },
+        next: { name: 'Apprentice', minXp: 500 },
+      }
+
+  const { current, next, nextMin } = rankForXp(user.xpProgress ?? 0)
+
   return (
-    <div className="space-y-6">
+    <main className="min-h-screen bg-[var(--bg)] text-[var(--text)] antialiased">
       {/* Header */}
-      <motion.div
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="glass-strong rounded-xl p-6"
-      >
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-4">
-            <Avatar name={currentUser.displayName} size={56} src={currentUser.avatarUrl} />
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-xl font-bold text-[var(--text)]">Creator Studio</h1>
-                <Badge variant="default">
-                  <Sparkles size={12} className="mr-1" /> Creator
-                </Badge>
-              </div>
-              <p className="text-sm text-[var(--text-muted)]">@{currentUser.username} • Level {currentUser.level}</p>
-            </div>
-          </div>
-          <div className="flex gap-2">
-            <Button variant="secondary" onClick={() => navigate('/community')}>
-              <Users size={16} className="mr-1" /> Community
-            </Button>
-            <Button onClick={() => navigate('/creator/publish/skill')}>
-              <Plus size={16} className="mr-1" /> Create
-            </Button>
-          </div>
-        </div>
-      </motion.div>
-
-      {/* Stats */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {stats.map((s, i) => (
+      <header className="py-8 lg:py-12 border-b border-[var(--glass-border)]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div
-            key={s.label}
-            initial={{ opacity: 0, y: 12 }}
+            initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.04 * i }}
+            transition={{ type: 'spring', stiffness: 200, damping: 20 }}
+            className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
           >
-            <Card className="p-5">
-              <div className="flex items-center justify-between">
-                <span className="text-sm text-[var(--text-muted)]">{s.label}</span>
-                <s.icon size={18} className="text-[var(--text-faint)]" />
-              </div>
-              <p className="mt-2 text-2xl font-bold text-[var(--text)]">{s.value}</p>
-            </Card>
-          </motion.div>
-        ))}
-      </div>
-
-      {/* Audience card */}
-      <Card className="p-5">
-        <CardTitle>Audience</CardTitle>
-        <CardDescription className="mt-1">Estimated reach across your published content.</CardDescription>
-        <div className="mt-4 grid gap-4 sm:grid-cols-3">
-          <Stat label="Followers" value={formatNumber(totalFollowers)} icon={Users} />
-          <Stat label="Views (30d)" value={formatNumber(totalViews)} icon={Eye} />
-          <Stat label="Engagement" value={`${(currentUser.level * 0.6).toFixed(1)}%`} icon={Sparkles} />
-        </div>
-      </Card>
-
-      {/* Manage content */}
-      <Card>
-        <div className="flex items-center justify-between p-5 pb-0">
-          <div>
-            <CardTitle>Manage content</CardTitle>
-            <CardDescription className="mt-1">Your skills, tutorials, and tools.</CardDescription>
-          </div>
-          <Button variant="ghost" size="sm" onClick={() => navigate('/creator/publish/skill')}>
-            <Plus size={14} className="mr-1" /> New
-          </Button>
-        </div>
-
-        <div className="divide-y divide-[var(--glass-border)]">
-          {total === 0 && (
-            <div className="p-8 text-center text-sm text-[var(--text-muted)]">
-              Nothing published yet. Create your first skill to get started.
+            <div>
+              <h1 className="text-3xl font-extrabold tracking-tight">
+                Dashboard
+              </h1>
+              <p className="mt-2 text-[var(--text-muted)]">
+                Creator Studio Overview
+              </p>
             </div>
-          )}
-          {published.map((item) => {
-            const meta = KIND_META[item.kind]
-            const Icon = meta.icon
-            return (
-              <div key={item.id} className="flex items-center gap-4 p-4">
-                <div
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg"
-                  style={{ background: 'var(--accent-soft)', color: 'var(--accent)' }}
+
+            <div className="flex items-center gap-3">
+              <motion.button
+                initial={{ opacity: 0, y: -10 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="glass-strong rounded-xl px-4 py-2 text-sm font-medium transition-all duration-300"
+                onClick={() => navigate('/creator/overview')}
+              >
+                Overview
+              </motion.button>
+              <motion.button
+                initial={{ opacity: 0, y: -10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ type: 'spring', delay: 0.05 }}
+                className="glass-strong rounded-xl px-4 py-2 text-sm font-medium transition-all duration-300"
+                onClick={() => navigate('/creator/publish')}
+              >
+                Create <ArrowRight size={14} />
+              </motion.button>
+            </div>
+          </motion.div>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
+
+          {/* Overview Section */}
+          <div className="glass-strong rounded-2xl p-6 border border-[var(--glass-border)]">
+            <h2 className="font-semibold text-[var(--text)] mb-4">Progress Summary</h2>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <p className="text-[var(--text-muted)] text-sm">Total XP Earned</p>
+                <p className="text-2xl font-bold text-[var(--text)]">
+                  {formatNumber(totalXP)}
+                </p>
+              </div>
+              <div>
+                <p className="text-[var(--text-muted)] text-sm">Skills Created</p>
+                <p className="text-2xl font-bold text-[var(--text)]">
+                  {skillsCreated}
+                </p>
+              </div>
+            </div>
+
+            <Progress
+              value={totalXP}
+              max={current.minXp + 500}
+              size={10}
+            />
+            <div className="flex items-center justify-between mt-3 text-xs text-[var(--text-muted)]">
+              <span>{current.name}</span>
+              <span>{next.name}</span>
+            </div>
+          </div>
+
+          {/* Recent Activity Section */}
+          <motion.section
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ type: 'spring', stiffness: 200, damping: 20, delay: 0.05 }}
+          >
+            <h2 className="font-semibold text-[var(--text)] mb-4">Recent Activity</h2>
+
+            <div className="space-y-4">
+              {recentActivity.map((activity, i) => (
+                <motion.div
+                  key={activity.id}
+                  initial={{ opacity: 0, x: -10 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ type: 'spring', stiffness: 200, damping: 20, delay: 0.05 * i }}
+                  className="glass-strong rounded-xl p-5 border border-[var(--glass-border)] flex items-start gap-4"
                 >
-                  <Icon size={18} />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2">
-                    <p className="truncate font-medium text-[var(--text)]">{item.title}</p>
-                    <StatusBadge status={item.status} />
+                  <div className="flex h-10 w-10 items-center justify-center rounded-lg"
+                    style={{ background: 'from-indigo-500 to-violet-500' }}
+                  >
+                    {activity.type === 'project_published' ? <Folder size={24} /> : <Award size={24} />}
                   </div>
-                  <p className="truncate text-xs text-[var(--text-faint)]">
-                    {item.subtitle} • {meta.label} • updated {timeAgo(item.updatedAt)}
+                  <div className="flex-1 min-w-0">
+                    <h4 className="font-medium text-[var(--text)]">
+                      {activity.title}
+                    </h4>
+                    <p className="text-sm text-[var(--text-muted)]">
+                      {activity.description}
+                    </p>
+                  </div>
+                  <div className="flex-shrink-0 text-xs text-[var(--text-muted)]">
+                    {timeAgo(activity.timestamp)}
+                  </div>
+                  <span className="text-[var(--accent)] font-medium">
+                    +{activity.xp} XP
+                  </span>
+                </motion.div>
+              ))}
+            </div>
+          </motion.section>
+
+          {/* Community Reach Section */}
+          <motion.section
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ type: 'spring', stiffness: 200, damping: 20, delay: 0.1 }}
+          >
+            <h2 className="font-semibold text-[var(--text)] mb-4">Community Reach</h2>
+
+            <div className="grid grid-cols-2 gap-4 mb-6">
+              <div>
+                <p className="text-[var(--text-muted)] text-sm">Total Learners</p>
+                <p className="text-2xl font-bold text-[var(--text)]">
+                  {Math.floor(Math.random() * 5000) + 1000}
+                </p>
+              </div>
+              <div>
+                <p className="text-[var(--text-muted)] text-sm">Total XP Distributed</p>
+                <p className="text-2xl font-bold text-[var(--text)]">
+                  {formatNumber(totalXP * 10)}
+                </p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <p className="text-[var(--text-muted)] text-sm">Average Completion Rate</p>
+                <p className="text-2xl font-bold text-[var(--text)]">
+                  73%
+                </p>
+              </div>
+              <div>
+                <p className="text-[var(--text-muted)] text-sm">Student Satisfaction</p>
+                <p className="text-2xl font-bold text-[var(--text)]">
+                  4.8/5.0
+                </p>
+              </div>
+            </div>
+          </motion.section>
+
+          {/* Earned Revenue Section */}
+          <motion.section
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ type: 'spring', stiffness: 200, damping: 20, delay: 0.15 }}
+          >
+            <h2 className="font-semibold text-[var(--text)] mb-4">Earnings</h2>
+
+            <div className="mt-4">
+              <p className="text-[var(--text-muted)] text-sm">Total Earnings</p>
+              <p className="text-3xl font-extrabold text-[var(--text)]">
+                ${totalEarnings.toLocaleString()}
+              </p>
+            </div>
+
+            <Progress
+              value={totalXP}
+              max={2000}
+              size={10}
+            />
+            <p className="text-xs text-[var(--text-muted)] mt-2">
+              Level {current.name.toLowerCase()}
+            </p>
+          </motion.section>
+        </div>
+
+        {/* Sidebar */}
+        <div className="space-y-6 lg:w-80">
+
+          {/* Rank & Progress Card */}
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ type: 'spring', stiffness: 200, damping: 20, delay: 0.1 }}
+            className="glass-strong rounded-2xl p-6 border border-[var(--glass-border)]"
+          >
+            <div className="flex items-center justify-between mb-4">
+              <div>
+                <p className="text-[var(--text-muted)] text-sm">Current Rank</p>
+                <h3 className="text-xl font-bold text-[var(--text)]">
+                  {current.name}
+                </h3>
+              </div>
+              <Badge variant="pill" className="text-sm">
+                {current.name}
+              </Badge>
+            </div>
+
+            <div className="relative mx-auto mb-4" style={{ width: 120, height: 120 }}>
+              <div className="absolute inset-0 rounded-full bg-gradient-to-br from-indigo-600 via-purple-600 to-violet-600" />
+              <div className="relative">
+                <div className="absolute -inset-2 rounded-full bg-[var(--accent)]/20 opacity-75" />
+                <div className="relative">
+                  <div className="mx-auto w-12 h-12 rounded-full bg-[var(--accent)]/20 flex items-center justify-center">
+                    <Rocket size={32} className="text-[var(--accent)]" />
+                  </div>
+                  <p className="mt-1 text-sm font-medium text-[var(--text)]">
+                    {user.username || 'Creator'}
                   </p>
                 </div>
-                <div className="flex items-center gap-1">
-                  {item.status !== 'published' && (
-                    <button
-                      onClick={() => updatePublished(item.id, { status: 'published' })}
-                      className="rounded-lg p-2 text-[var(--text-muted)] hover:bg-[var(--accent-soft)] hover:text-[var(--text)]"
-                      aria-label="Publish"
-                    >
-                      <Rocket size={16} />
-                    </button>
-                  )}
-                  <button
-                    onClick={() => navigate('/creator/publish/skill')}
-                    className="rounded-lg p-2 text-[var(--text-muted)] hover:bg-[var(--accent-soft)] hover:text-[var(--text)]"
-                    aria-label="Edit"
-                  >
-                    <PencilLine size={16} />
-                  </button>
-                  <button
-                    onClick={() => removePublished(item.id)}
-                    className="rounded-lg p-2 text-[var(--text-muted)] hover:bg-red-500/10 hover:text-red-400"
-                    aria-label="Delete"
-                  >
-                    <Trash2 size={16} />
-                  </button>
-                </div>
               </div>
-            )
-          })}
+            </div>
+
+            <div className="space-y-2 text-[var(--text-muted)]">
+              <div className="flex justify-between">
+                <span>XP in rank</span>
+                <span className="font-medium text-[var(--text)]">
+                  {formatNumber(totalXP - current.minXp)} / {formatNumber(nextMin - current.minXp)}
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span>Level</span>
+                <span className="font-medium text-[var(--text)]">
+                  {current.name}
+                </span>
+              </div>
+            </div>
+          </motion.div>
+
+          {/* Skills Sold Card */}
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ type: 'spring', stiffness: 200, damping: 20, delay: 0.15 }}
+            className="glass-strong rounded-2xl p-6 border border-[var(--glass-border)]"
+          >
+            <h3 className="font-semibold text-[var(--text)] mb-4">Skills Sold</h3>
+
+            <div className="space-y-3">
+              {[3, 7, 2, 5].map((num, i) => (
+                <div
+                  key={i}
+                  className="flex items-center gap-3 rounded-lg p-3 bg-[var(--glass-bg)] border border-[var(--glass-border)]"
+                >
+                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--accent)]/10 text-[var(--accent)]">
+                    <Award size={20} />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="font-medium text-[var(--text)]">
+                      {num} skills sold
+                    </p>
+                    <p className="text-xs text-[var(--text-muted)]">
+                      This month
+                    </p>
+                  </div>
+                  <span className="text-xs text-[var(--accent)]">
+                    ${(num * 15).toLocaleString()}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </motion.div>
+
+          {/* Settings Link */}
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ type: 'spring', stiffness: 200, damping: 20, delay: 0.2 }}
+            className="glass-strong rounded-2xl p-6 border border-[var(--glass-border)]"
+          >
+            <h3 className="font-semibold text-[var(--text)] mb-4">Settings</h3>
+
+            <div className="space-y-3">
+              <motion.button
+                variant="subtle"
+                className="w-full flex items-center gap-3 rounded-lg p-3 text-left hover:bg-[var(--accent-soft)] hover:text-[var(--accent)] transition-colors"
+                onClick={() => navigate('/creator/settings')}
+              >
+                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--accent)]/10 text-[var(--accent)]">
+                  <Palette size={18} />
+                </span>
+                <div>
+                  <p className="font-medium text-[var(--text)]">
+                    Account Settings
+                  </p>
+                  <p className="text-xs text-[var(--text-muted)]">
+                    Profile, payment info, and preferences
+                  </p>
+                </div>
+              </motion.button>
+
+              <motion.button
+                variant="subtle"
+                className="w-full flex items-center gap-3 rounded-lg p-3 text-left hover:bg-[var(--accent-soft)] hover:text-[var(--accent)] transition-colors"
+                onClick={() => navigate('/creator/overview')}
+              >
+                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--accent)]/10 text-[var(--accent)]">
+                  <ArrowRight size={18} />
+                </span>
+                <div>
+                  <p className="font-medium text-[var(--text)]">
+                    Back to Overview
+                  </p>
+                  <p className="text-xs text-[var(--text-muted)]">
+                    Dashboard summary
+                  </p>
+                </div>
+              </motion.button>
+            </div>
+          </motion.div>
         </div>
-      </Card>
-
-      {/* Quick links */}
-      <div className="grid gap-4 sm:grid-cols-3">
-        {(['skill', 'tutorial', 'tool'] as const).map((kind) => {
-          const meta = KIND_META[kind]
-          const Icon = meta.icon
-          return (
-            <Link
-              key={kind}
-              to={`/creator/publish/${kind}`}
-              className={cn(
-                'glass rounded-xl p-5 transition-colors hover:bg-[var(--accent-soft)]'
-              )}
-            >
-              <Icon size={20} className="text-[var(--accent)]" />
-              <p className="mt-3 font-semibold text-[var(--text)]">Publish a {meta.label.toLowerCase()}</p>
-              <p className="mt-0.5 text-xs text-[var(--text-muted)]">
-                Create and manage your {meta.label.toLowerCase()} content.
-              </p>
-            </Link>
-          )
-        })}
       </div>
-    </div>
+    </main>
   )
-}
-
-function Stat({ label, value, icon: Icon }: { label: string; value: string; icon: typeof Eye }) {
-  return (
-    <div className="glass rounded-lg p-4">
-      <div className="flex items-center justify-between">
-        <span className="text-sm text-[var(--text-muted)]">{label}</span>
-        <Icon size={16} className="text-[var(--text-faint)]" />
-      </div>
-      <p className="mt-1.5 text-xl font-bold text-[var(--text)]">{value}</p>
-    </div>
-  )
-}
-
-function StatusBadge({ status }: { status: 'draft' | 'published' | 'pending' }) {
-  const map = {
-    published: 'success' as const,
-    draft: 'subtle' as const,
-    pending: 'warning' as const,
-  }
-  return <Badge variant={map[status]}>{status}</Badge>
 }
