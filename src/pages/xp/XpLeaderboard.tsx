@@ -1,30 +1,24 @@
-import { useState, useEffect } from 'react'
-import { motion, useScroll } from 'framer-motion'
-import { useParams, useNavigate, Link } from 'react-router-dom'
-import { useAppStore } from '@/features/state/AppStore'
+import { useState } from 'react'
+import { motion } from 'framer-motion'
 import { cn } from '@/utils/cn'
-import { formatNumber, timeAgo } from '@/utils/format'
+import { Avatar } from '@/components/ui/Avatar'
+import { Progress } from '@/components/ui/Progress'
+import { formatNumber } from '@/utils/format'
 import {
-  ArrowLeft,
   Users,
   Star,
   Trophy,
-  Medal,
   Clock,
   Zap,
   TrendingUp,
-  Circle,
   Search,
-  RefreshCw,
-  UsersRound,
+  BookOpen,
+}
 } from 'lucide-react'
 
 export function XpLeaderboard() {
-  const { users, addXp, setUsers } = useAppStore()
-  const navigate = useNavigate()
-
-  // Load users from store or use mock data
-  const allUsers = users || [
+  // Sample leaderboard data until public learner profiles are available.
+  const allUsers = [
     { id: '1', username: 'nova', displayName: 'Nova', xp: 4820, level: 7, avatar: '/avatars/1.jpg', streak: 14, skillsCompleted: 4 },
     { id: '2', username: 'sarah', displayName: 'Sarah Chen', xp: 4210, level: 6, avatar: '/avatars/2.jpg', streak: 10, skillsCompleted: 3 },
     { id: '3', username: 'mike', displayName: 'Mike Rodriguez', xp: 3850, level: 6, avatar: '/avatars/3.jpg', streak: 7, skillsCompleted: 3 },
@@ -40,7 +34,7 @@ export function XpLeaderboard() {
 
   const filteredUsers = allUsers.filter((user) => {
     const matchesSearch = !q || user.username.toLowerCase().includes(q.toLowerCase()) || user.displayName.toLowerCase().includes(q.toLowerCase())
-    const matchesFilter = filter === 'all' || filter === 'streak' ? user.streak > 0 : true
+    const matchesFilter = filter !== 'streak' || user.streak > 0
     return matchesSearch && matchesFilter
   })
 
@@ -49,10 +43,6 @@ export function XpLeaderboard() {
     if (filter === 'streak') return b.streak - a.streak
     return b.xp - a.xp // default by XP
   })
-
-  const pageSize = 10
-  const totalPages = Math.ceil(sortedUsers.length / pageSize)
-  const currentPage = 1 // simplified - no pagination controls needed for now
 
   return (
     <main className="min-h-screen bg-[var(--bg)] text-[var(--text)] antialiased">
