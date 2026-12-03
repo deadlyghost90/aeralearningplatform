@@ -44,12 +44,7 @@ export function CreatorStudioEarnings({ navigate, creator }) {
   }, [currentUser?.uid, monthlyRevenue])
 
   // Simulate recent purchases
-  const simulatedPurchases = [
-    { id: '1', student: 'Sarah J.', course: 'JavaScript Fundamentals', amount: 29.99, date: '2 hours ago' },
-    { id: '2', student: 'Mike T.', course: 'React Masterclass', amount: 49.99, date: '5 hours ago' },
-    { id: '3', student: 'Lisa K.', course: 'Python Basics', amount: 19.99, date: '1 day ago' },
-    { id: '4', student: 'Tom R.', course: 'TypeScript Deep Dive', amount: 39.99, date: '2 days ago' },
-  ]
+  const verifiedPurchases: { id: string; student: string; course: string; amount: number; date: string }[] = []
 
   return (
     <GlassCard shadow="lg" elevation className="p-6">
@@ -84,9 +79,7 @@ export function CreatorStudioEarnings({ navigate, creator }) {
 
           </div>
 
-          {/* Revenue Target Progress */}
-          <Progress value={creator.monthlyRevenue} max={5000} size={8} className="mt-4" />
-          <p className="text-xs text-aera-text-muted mt-2">of $5,000 monthly target</p>
+          <p className="text-xs text-aera-text-muted mt-3">Amounts show verified creator records only.</p>
         </GlassPanel>
 
         {/* Revenue Streams */}
@@ -97,28 +90,7 @@ export function CreatorStudioEarnings({ navigate, creator }) {
         >
           <h2 className="font-semibold text-aera-text mb-4">Revenue Streams</h2>
 
-          <div className="grid grid-cols-2 gap-3">
-            {[
-              { name: 'Course Sales', value: '65%', color: 'emerald' },
-              { name: 'Subscriptions', value: '25%', color: 'blue' },
-              { name: 'Affiliate', value: '10%', color: 'violet' },
-            ].map((stream, i) => (
-              <div
-                key={i}
-                className="glass-strong rounded-lg p-4 border border-[var(--glass-border)]"
-              >
-                <div className="flex items-center gap-3">
-                  <span className="text-sm font-medium text-aera-text">{stream.name}</span>
-                  <Badge variant="subtle" className="text-sm w-12 text-center">
-                    {stream.value}
-                  </Badge>
-                </div>
-                <div className="mt-3">
-                  <Progress value={parseInt(stream.value)} max={100} size={4} />
-                </div>
-              </div>
-            ))}
-          </div>
+          <p className="text-sm text-aera-text-muted">Revenue breakdowns will appear when verified transaction records are connected.</p>
         </GlassPanel>
 
         {/* Recent Purchases */}
@@ -130,7 +102,7 @@ export function CreatorStudioEarnings({ navigate, creator }) {
           <h2 className="font-semibold text-aera-text mb-4">Recent Purchases</h2>
 
           <div className="space-y-3 max-h-80 overflow-y-auto">
-            {simulatedPurchases.map((purchase, i) => (
+            {verifiedPurchases.length === 0 ? <p className="text-sm text-aera-text-muted">No verified purchase activity is available yet.</p> : verifiedPurchases.map((purchase, i) => (
               <div
                 key={i}
                 className="glass-strong rounded-lg p-3 border border-[var(--glass-border)] flex items-center gap-3"
@@ -159,33 +131,8 @@ export function CreatorStudioEarnings({ navigate, creator }) {
         >
           <h2 className="font-semibold text-aera-text mb-4">Earnings by Course</h2>
 
-          <div className="grid grid-cols-2 gap-3">
-            {[
-              { title: 'JavaScript Fundamentals', earnings: 3200, students: 245 },
-              { title: 'React Masterclass', earnings: 2800, students: 189 },
-              { title: 'Python Basics', earnings: 2100, students: 156 },
-              { title: 'TypeScript Deep Dive', earnings: 1600, students: 123 },
-            ].map((course, i) => (
-              <div
-                key={i}
-                className="glass-strong rounded-lg p-4 border border-[var(--glass-border)] flex items-center justify-between"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--glass-bg)] text-[var(--text)] text-sm font-medium">
-                    {course.title.split(' ').map((s, idx) => s[0]).join('')}
-                  </div>
-                  <div>
-                    <p className="font-medium text-aera-text">{course.title}</p>
-                    <p className="text-xs text-aera-text-muted">{course.students} students</p>
-                  </div>
-                </div>
-                <div className="text-right">
-                  <p className="font-bold text-emerald-500">${course.earnings}</p>
-                  <p className="text-xs text-aera-text-faint">revenue</p>
-                </div>
-              </div>
-            ))}
-          </div>
+          <p className="text-sm text-aera-text-muted">Course revenue will appear when verified transaction records are connected.</p>
+
         </GlassPanel>
 
       </motion.div>
