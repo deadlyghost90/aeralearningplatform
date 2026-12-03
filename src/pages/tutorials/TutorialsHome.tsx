@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
-import { useParams, useNavigate, Link } from 'react-router-dom'
+import { useNavigate, Link } from 'react-router-dom'
 import { useAppStore } from '@/features/state/AppStore'
 import { TUTORIALS } from '@/data/mock/tutorials'
 import type { VideoTutorial } from '@/types'
@@ -17,7 +17,6 @@ import {
   Search,
   X,
   Wrench,
-}
 } from 'lucide-react'
 
 export function TutorialsHome() {
