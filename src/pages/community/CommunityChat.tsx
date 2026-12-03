@@ -21,7 +21,6 @@ import {
   X,
   Check,
   CheckCheck,
-  MessageSquare,
   Settings,
   Plus,
 } from 'lucide-react'
@@ -131,9 +130,9 @@ export function CommunityChat() {
               {room && (
                 <Avatar name={room?.name ?? 'Chat room'} size={40} src={room?.avatarUrl} />
               )}
-              {selectedRoom && (room?.unreadCount ?? 0) > 0 && (
+              {room && room.unreadCount > 0 && (
                 <span className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-[var(--accent)] text-white text-xs font-medium flex items-center justify-center">
-                  {room?.unreadCount > 9 ? '9+' : room?.unreadCount}
+                  {room.unreadCount > 9 ? '9+' : room.unreadCount}
                 </span>
               )}
             </div>
@@ -143,8 +142,8 @@ export function CommunityChat() {
                   <h3 className="font-semibold text-[var(--text)] truncate">{room?.name}</h3>
                   <p className="text-xs text-[var(--text-muted)] flex items-center gap-1">
                     {room?.type === 'dm' ? 'Direct message' : `${room?.participants.length ?? 0} members`}
-                    {selectedRoom.onlineCount > 0 && room?.type !== 'dm' && (
-                      <span className="text-emerald-400">· {selectedRoom.onlineCount} online</span>
+                    {room.onlineCount > 0 && room.type !== 'dm' && (
+                      <span className="text-emerald-400">· {room.onlineCount} online</span>
                     )}
                   </p>
                 </>
