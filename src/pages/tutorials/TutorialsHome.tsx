@@ -1,112 +1,35 @@
 import { useState } from 'react'
-import { motion, useScroll, useTransform } from 'framer-motion'
+import { motion } from 'framer-motion'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import { useAppStore } from '@/features/state/AppStore'
-import { tutorialById } from '@/data/mock/tutorials'
-import type { Tutorial } from '@/types'
-import { CardTitle } from '@/components/ui/Card'
+import { TUTORIALS } from '@/data/mock/tutorials'
+import type { VideoTutorial } from '@/types'
 import { Button } from '@/components/ui/Button'
-import { Badge } from '@/components/ui/Badge'
-import { Avatar } from '@/components/ui/Avatar'
-import { Progress } from '@/components/ui/Progress'
-import { cn } from '@/utils/cn'
-import { formatNumber, timeAgo } from '@/utils/format'
+import { formatNumber } from '@/utils/format'
 import {
-  ArrowLeft,
-  ArrowRight,
   PlayCircle,
   BookOpen,
-  CheckCircle,
   Clock,
   Zap,
   Users,
   Star,
-  TrendingUp,
   Eye,
-  Flag,
-  Link as LinkIcon,
+  Search,
+  X,
+  Wrench,
+}
 } from 'lucide-react'
 
 export function TutorialsHome() {
-  const { lessonProgress, toggleLesson } = useAppStore()
-  const navigate = useNavigate()
-
   const { recentSearches, addRecentSearch, clearRecentSearches } = useAppStore()
-
   const [q, setQ] = useState('')
-
-  const { tutorials } = useAppStore()
-
-  // If not in store, use mock data
-  const allTutorials = tutorials || [
-    {
-      id: '1',
-      title: 'React Fundamentals',
-      creator: { displayName: 'Sarah Chen', username: ' sarahchen', avatarUrl: '/avatars/sarah.jpg', verified: true },
-      duration: '2h 3m',
-      level: 'Beginner',
-      category: 'Programming',
-      tags: ['React', 'JavaScript', 'Frontend'],
-      description: 'Learn the basics of React including components, props, state, and hooks.',
-      xpReward: 500,
-      views: 12458,
-      publishedAt: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000),
-    },
-    {
-      id: '2',
-      title: 'TypeScript Basics',
-      creator: { displayName: 'Mike Rodriguez', username: 'mikerod', avatarUrl: '/avatars/mike.jpg', verified: false },
-      duration: '1h 45m',
-      level: 'Beginner',
-      category: 'Programming',
-      tags: ['TypeScript', 'JavaScript', 'Frontend'],
-      description: 'Master TypeScript fundamentals including types, interfaces, and generics.',
-      xpReward: 450,
-      views: 8932,
-      publishedAt: new Date(Date.now() - 45 * 24 * 60 * 60 * 1000),
-    },
-    {
-      id: '3',
-      title: 'CSS Animation Masterclass',
-      creator: { displayName: 'Emma Williams', username: 'emmaw', avatarUrl: '/avatars/emma.jpg', verified: true },
-      duration: '3h 12m',
-      level: 'Advanced',
-      category: 'Design',
-      tags: ['CSS', 'Animation', 'Frontend'],
-      description: 'Create beautiful animations and interactions using modern CSS.',
-      xpReward: 600,
-      views: 6723,
-      publishedAt: new Date(Date.now() - 60 * 24 * 60 * 60 * 1000),
-    },
-    {
-      id: '4',
-      title: 'Node.js Backend',
-      creator: { displayName: 'David Kim', username: 'davidk', avatarUrl: '/avatars/david.jpg', verified: false },
-      duration: '2h 50m',
-      level: 'Intermediate',
-      category: 'Backend',
-      tags: ['Node.js', 'Backend', 'JavaScript'],
-      description: 'Build scalable backend services with Node.js and Express.',
-      xpReward: 550,
-      views: 4321,
-      publishedAt: new Date(Date.now() - 90 * 24 * 60 * 60 * 1000),
-    },
-    {
-      id: '5',
-      title: 'SolidJS Fundamentals',
-      creator: { displayName: 'Lisa Park', username: 'lisap', avatarUrl: '/avatars/lisa.jpg', verified: true },
-      duration: '1h 55m',
-      level: 'Beginner',
-      category: 'Programming',
-      tags: ['SolidJS', 'JavaScript', 'Frontend'],
-      description: 'Learn reactive primitives and component model with SolidJS.',
-      xpReward: 480,
-      views: 3210,
-      publishedAt: new Date(Date.now() - 120 * 24 * 60 * 60 * 1000),
-    },
-  ]
-
-  const progress = lessonProgress
+  const allTutorials = TUTORIALS
+  const filteredTutorials = allTutorials.filter((tutorial) => {
+    const searchable = [tutorial.title, tutorial.description, tutorial.category, ...tutorial.tags]
+      .join(' ')
+      .toLowerCase()
+    return searchable.includes(q.trim().toLowerCase())
+  })
 
   return (
     <main className="min-h-screen bg-[var(--bg)] text-[var(--text)] antialiased">
@@ -135,7 +58,7 @@ export function TutorialsHome() {
             </div>
             <Button
               variant="outline"
-              onClick={() => setQ('')}
+              onClick={() => { if (q.trim()) addRecentSearch(q.trim()) }}
               className="glass-strong rounded-xl px-5 py-2.5 text-sm font-medium transition-all duration-300"
             >
               Search
@@ -178,7 +101,7 @@ export function TutorialsHome() {
               <span className="text-sm font-medium text-[var(--text)]">Results for "{q}"</span>
             </div>
 
-            {!tutorials || tutorials.length === 0 && (
+            {filteredTutorials.length === 0 && (
               <div className="text-center">
                 <Search size={32} className="mx-auto text-[var(--text-faint)] mb-3" />
                 <p className="text-[var(--text-muted)]">No results for "{q}"</p>
@@ -188,9 +111,9 @@ export function TutorialsHome() {
               </div>
             )}
 
-            {allTutorials.length > 0 && (
+            {filteredTutorials.length > 0 && (
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {allTutorials.map((t) => (
+                {filteredTutorials.map((t) => (
                   <Link
                     key={t.id}
                     to={`/tutorials/${t.id}`}
@@ -198,9 +121,9 @@ export function TutorialsHome() {
                   >
                     <div
                       className="flex h-12 w-14 items-center justify-center rounded-lg text-white"
-                      style={{ background: t.gradient }}
+                      style={{ background: 'linear-gradient(135deg, var(--accent), #7c3aed)' }}
                     >
-                      <tutorialIcon t={t} size={28} />
+                      <TutorialIcon t={t} size={28} />
                     </div>
                     <div className="flex-1 min-w-0">
                       <h3 className="font-medium text-[var(--text)] truncate">{t.title}</h3>
@@ -241,15 +164,15 @@ export function TutorialsHome() {
   )
 }
 
-function tutorialIcon({ t, size }: { t: Tutorial; size: number }) {
+function TutorialIcon({ t, size }: { t: VideoTutorial; size: number }) {
   const icons: Record<string, React.ElementType> = {
-    React: PlayCircle,
-    TypeScript: BookOpen,
-    CSS: Zap,
-    Node: Wrench,
-    SolidJS: Star,
+    react: PlayCircle,
+    typescript: BookOpen,
+    css: Zap,
+    node: Wrench,
+    solidjs: Star,
   }
-  const Icon = icons[t.tags?.[0] as string] || BookOpen
+  const Icon = icons[t.tags[0]?.toLowerCase()] || BookOpen
   return <Icon size={size} className="text-[var(--text-faint)]" />
 }
 
