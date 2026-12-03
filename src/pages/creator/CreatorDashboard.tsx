@@ -1,37 +1,36 @@
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion } from 'framer-motion'
 import { useNavigate } from 'react-router-dom'
 import { useAppStore } from '@/features/state/AppStore'
-import { CURRENT_USER, MOCK_USERS } from '@/data/mock/users'
-import { cn } from '@/utils/cn'
 import { formatNumber, timeAgo } from '@/utils/format'
+import { Progress } from '@/components/ui/Progress'
 import { Badge } from '@/components/ui/badge'
 import {
   Folder,
-  BarChart3,
-  Users,
   Award,
-  Clock,
   Rocket,
   Palette,
+  ArrowRight,
 } from 'lucide-react'
 
 export function CreatorDashboard() {
-  const { skillsCreated, totalXP, streak } = useAppStore()
-  const navigate = useNavigate()
+  const { xp: totalXP, published, currentUser } = useAppStore()
+  const skillsCreated = published.filter((item) => item.kind === 'skill').length
+  const totalEarnings: number | null = null
 
-  const userCreatedSkills = MOCK_USERS[0].skillsCompleted
-    ? MOCK_USERS[0].skillsCompleted.map((id: string) =>
-        id.startsWith('skill-') ? id : `skill-${id}`
-      )
-    : []
+  const rankForXp = (value: number) => {
+    const tiers = [
+      { name: 'Novice', minXp: 0 },
+      { name: 'Apprentice', minXp: 500 },
+      { name: 'Journeyman', minXp: 1000 },
+      { name: 'Expert', minXp: 2500 },
+      { name: 'Master', minXp: 5000 },
+    ]
+    const current = tiers.reduce((selected, tier) => value >= tier.minXp ? tier : selected, tiers[0])
+    const next = tiers.find((tier) => tier.minXp > current.minXp) ?? current
+    return { current, next, nextMin: next.minXp }
+  }
 
-  const user = MOCK_USERS[0]
-
-  // Calculate earnings from skills
-  const totalEarnings = user.createdProjects?.reduce(
-    (sum: number, proj: any) => sum + (proj.xpEarned || 0),
-    0
-  ) || 0
+  const { current, next, nextMin } = rankForXp(totalXP)
 
   // Recent activity
   const recentActivity = [
@@ -209,13 +208,13 @@ export function CreatorDashboard() {
               <div>
                 <p className="text-[var(--text-muted)] text-sm">Total Learners</p>
                 <p className="text-2xl font-bold text-[var(--text)]">
-                  {Math.floor(Math.random() * 5000) + 1000}
+                  Not available
                 </p>
               </div>
               <div>
-                <p className="text-[var(--text-muted)] text-sm">Total XP Distributed</p>
+                <p className="text-[var(--text-muted)] text-sm">Published Items</p>
                 <p className="text-2xl font-bold text-[var(--text)]">
-                  {formatNumber(totalXP * 10)}
+                  {formatNumber(published.length)}
                 </p>
               </div>
             </div>
@@ -224,13 +223,13 @@ export function CreatorDashboard() {
               <div>
                 <p className="text-[var(--text-muted)] text-sm">Average Completion Rate</p>
                 <p className="text-2xl font-bold text-[var(--text)]">
-                  73%
+                  Not available
                 </p>
               </div>
               <div>
                 <p className="text-[var(--text-muted)] text-sm">Student Satisfaction</p>
                 <p className="text-2xl font-bold text-[var(--text)]">
-                  4.8/5.0
+                  Not available
                 </p>
               </div>
             </div>
@@ -247,7 +246,7 @@ export function CreatorDashboard() {
             <div className="mt-4">
               <p className="text-[var(--text-muted)] text-sm">Total Earnings</p>
               <p className="text-3xl font-extrabold text-[var(--text)]">
-                ${totalEarnings.toLocaleString()}
+                {totalEarnings === null ? 'Not available' : `${totalEarnings.toLocaleString()}`}
               </p>
             </div>
 
@@ -293,7 +292,7 @@ export function CreatorDashboard() {
                     <Rocket size={32} className="text-[var(--accent)]" />
                   </div>
                   <p className="mt-1 text-sm font-medium text-[var(--text)]">
-                    {user.username || 'Creator'}
+                    {currentUser.username || 'Creator'}
                   </p>
                 </div>
               </div>
@@ -324,29 +323,9 @@ export function CreatorDashboard() {
           >
             <h3 className="font-semibold text-[var(--text)] mb-4">Skills Sold</h3>
 
-            <div className="space-y-3">
-              {[3, 7, 2, 5].map((num, i) => (
-                <div
-                  key={i}
-                  className="flex items-center gap-3 rounded-lg p-3 bg-[var(--glass-bg)] border border-[var(--glass-border)]"
-                >
-                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--accent)]/10 text-[var(--accent)]">
-                    <Award size={20} />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="font-medium text-[var(--text)]">
-                      {num} skills sold
-                    </p>
-                    <p className="text-xs text-[var(--text-muted)]">
-                      This month
-                    </p>
-                  </div>
-                  <span className="text-xs text-[var(--accent)]">
-                    ${(num * 15).toLocaleString()}
-                  </span>
-                </div>
-              ))}
-            </div>
+            <p className="text-sm text-[var(--text-muted)]">
+              Verified sales data is not connected yet. Sales figures will appear here when transaction records are available.
+            </p>>
           </motion.div>
 
           {/* Settings Link */}
