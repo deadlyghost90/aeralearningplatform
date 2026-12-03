@@ -13,7 +13,6 @@ import {
   TrendingUp,
   Search,
   BookOpen,
-}
 } from 'lucide-react'
 
 export function XpLeaderboard() {
