@@ -15,6 +15,8 @@ const buttonVariants = cva(
           'bg-aera-indigo-500 text-white shadow-sm hover:opacity-90 hover:bg-aera-indigo-600 transition-colors',
         secondary:
           'glass text-[var(--text)] hover:bg-aera-indigo-100 hover:text-[var(--text)] transition-colors',
+        danger:
+          'bg-red-600 text-white shadow-sm hover:bg-red-700 transition-colors',
         ghost:
           'text-[var(--text-muted)] hover:bg-aera-indigo-100 hover:text-[var(--text)] transition-colors',
         outline:
