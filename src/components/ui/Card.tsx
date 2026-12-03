@@ -7,10 +7,11 @@ import { cn } from '@/utils/cn'
  */
 export function GlassCard({
   className,
+  children,
   interactive = false,
   shadow = 'md',
   elevation = true,
-  rounded = true,
+  rounded = 'lg',
   ...props
 }: {
   className?: string
@@ -20,13 +21,6 @@ export function GlassCard({
   rounded?: 'sm' | 'md' | 'lg' | 'xl' | 'full'
   children: ReactNode
 }) {
-  const shadowMap: Record<string, string> = {
-    none: '0 0 0 1px var(--glass-border-strong), 0 1px 2px rgba(16,24,40,0.06)',
-    sm: '0 1px 2px rgba(16,24,40,0.06), 0 1px 3px rgba(16,24,40,0.1)',
-    md: '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
-    lg: '0 8px 32px rgba(0,0,0,0.12)',
-  }
-
   const radiusMap: Record<string, string> = {
     sm: '8px',
     md: '12px',
@@ -43,7 +37,7 @@ export function GlassCard({
         'glass-card rounded-[__radius__]'.replace('__radius__', radius),
         interactive &&
           'cursor-pointer transition-all duration-200 hover:-translate-y-0.5 hover:shadow-glass-lg',
-        shadow && `shadow-${shadow}`,
+        shadow !== 'none' && `shadow-${shadow}`,
         className
       )}
       style={{
@@ -130,3 +124,5 @@ export function CardAction({
 }: { className?: string; children: ReactNode }) {
   return <div className={cn('p-6', className)}>{children}</div>
 }
+
+export const Card = GlassCard

@@ -1,7 +1,8 @@
 import { motion } from 'framer-motion'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { useAppStore } from '@/features/state/AppStore'
-import { useAuth, auth, db } from '@/services/firebase'
+import { useAuth } from '@/features/auth/AuthContext'
+import { db } from '@/services/firebase'
 import {
   GlassPanel,
   GlassCard,
@@ -29,11 +30,13 @@ import {
 export function CreatorStudio() {
   const { user, xp, lessonProgress, watchedTutorials, creators } = useAppStore()
   const navigate = useNavigate()
-  const { isAuthenticated, currentUser } = useAuth()
+  const { isAuthenticated, currentUser, logout } = useAuth()
   const { uid } = currentUser || {}
 
   // Nav params
-  const { section = 'dashboard' } = useParams()
+  const location = useLocation()
+  const routeLeaf = location.pathname.split('/').filter(Boolean).at(-1)
+  const section = routeLeaf === 'studio' ? 'dashboard' : routeLeaf || 'dashboard'
 
   // Creator-specific data
   const creatorId = currentUser?.uid || 'demo-creator-1'
@@ -105,7 +108,7 @@ export function CreatorStudio() {
               <GlassButton variant="secondary" size="sm" onClick={() => navigate('/app/creator/studio/dashboard')}>
                 <LayoutDashboard size={16} /> Back to Dashboard
               </GlassButton>
-              <GlassButton size="sm" onClick={() => useAuth().signOut()}>
+              <GlassButton size="sm" onClick={() => { void logout().then(() => navigate('/login', { replace: true })) }}>
                 <LogOut size={16} /> Sign Out
               </GlassButton>
             </div>
@@ -181,7 +184,7 @@ function CreatorStudioDashboard({ navigate, user, creator }) {
               >
                 <div className="flex items-center gap-3">
                   <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--glass-bg)] text-[var(--text)]">
-                    <[item.avatar] size={20} />
+                    {item.avatar === 'User' ? <Users size={20} /> : item.avatar === 'Target' ? <Target size={20} /> : item.avatar === 'Star' ? <Star size={20} /> : <Mail size={20} />}
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="font-medium text-aera-text">{item.label}</p>

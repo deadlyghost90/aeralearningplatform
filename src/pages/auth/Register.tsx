@@ -1,207 +1,88 @@
-import { useState } from 'react'
-import { useNavigate, Link } from 'react-router-dom'
+import { useState, type FormEvent } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { useAuth } from '@/features/auth/AuthContext'
 import { Button } from '@/components/ui/Button'
 import { cn } from '@/utils/cn'
-import { Eye, EyeOff, Mail, Lock, User, AlertCircle, CheckCircle2 } from 'lucide-react'
+import { AlertCircle, CheckCircle2, Lock, Mail, User } from 'lucide-react'
+
+function readableAuthError(error: unknown) {
+  const code = typeof error === 'object' && error && 'code' in error ? String(error.code) : ''
+  if (code.includes('email-already-in-use')) return 'An account already exists with this email. Sign in instead.'
+  if (code.includes('weak-password')) return 'Choose a stronger password with at least 6 characters.'
+  if (code.includes('invalid-email')) return 'Enter a valid email address.'
+  if (code.includes('operation-not-allowed')) return 'This account method is not enabled in Firebase Authentication yet.'
+  if (code.includes('popup-closed-by-user')) return 'The Google sign-in window was closed before finishing.'
+  return 'We could not create your account. Please try again.'
+}
 
 export function Register() {
-  const { register } = useAuth()
+  const { register, loginWithGoogle } = useAuth()
   const navigate = useNavigate()
   const [displayName, setDisplayName] = useState('')
-  const [username, setUsername] = useState('')
+  const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
-  const [errors, setErrors] = useState<Record<string, string>>({})
-  const [step, setStep] = useState<'form' | 'success'>('form')
+  const [error, setError] = useState('')
+  const [loading, setLoading] = useState(false)
+  const [created, setCreated] = useState(false)
 
-  const validate = (): boolean => {
-    const errs: Record<string, string> = {}
-    if (!displayName.trim()) errs.displayName = 'Display name is required'
-    if (!username.trim()) errs.username = 'Username is required'
-    else if (username.length < 3) errs.username = 'Username must be at least 3 characters'
-    else if (!/^[a-zA-Z0-9_.]+$/.test(username)) errs.username = 'Only letters, numbers, dots & underscores'
-    if (!password.trim()) errs.password = 'Password is required'
-    else if (password.length < 6) errs.password = 'Password must be at least 6 characters'
-    if (password !== confirmPassword) errs.confirmPassword = 'Passwords do not match'
-    setErrors(errs)
-    return Object.keys(errs).length === 0
+  const handleSubmit = async (event: FormEvent) => {
+    event.preventDefault()
+    setError('')
+    if (displayName.trim().length < 2) return setError('Please enter your name (at least 2 characters).')
+    if (password.length < 8) return setError('Use a password with at least 8 characters.')
+    if (password !== confirmPassword) return setError('Your passwords do not match.')
+    setLoading(true)
+    try {
+      await register(displayName, email, password)
+      setCreated(true)
+    } catch (authError) {
+      setError(readableAuthError(authError))
+    } finally {
+      setLoading(false)
+    }
   }
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!validate()) return
+  const handleGoogle = async () => {
+    setError('')
     setLoading(true)
-    const ok = await register(displayName, username, password)
-    setLoading(false)
-    if (ok) setStep('success')
-    else setErrors({ form: 'Username already taken' })
+    try {
+      await loginWithGoogle()
+      navigate('/onboarding', { replace: true })
+    } catch (authError) {
+      setError(readableAuthError(authError))
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
-    <div className="min-h-screen bg-[var(--bg)] text-[var(--text)] flex items-center justify-center py-12">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ type: 'spring', stiffness: 200, damping: 25 }}
-        className="relative w-full max-w-md"
-      >
-        {/* Logo */}
-        <div className="flex justify-center mb-8">
-          <Link to="/" className="flex items-center gap-3 group">
-            <div className="relative flex h-10 w-10 items-center justify-center rounded-xl overflow-hidden shadow-lg">
-              <div className="absolute inset-0 bg-gradient-to-br from-indigo-600 via-violet-500 to-purple-600" />
-              <span className="relative text-white font-bold text-xl tracking-tight">A</span>
-            </div>
-            <span className="text-xl font-semibold text-[var(--text)] group-hover:text-[var(--accent)] transition-colors">
-              Aera Learning
-            </span>
-          </Link>
-        </div>
-
-        <div className="glass-strong rounded-2xl p-8 border border-[var(--glass-border)] shadow-lg max-w-md w-full">
-          {step === 'success' ? (
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ type: 'spring', stiffness: 200, damping: 25 }}
-              className="text-center py-6"
-            >
-              <div className="mx-auto w-16 h-16 rounded-full bg-[var(--bg-accent-1)]/30 flex items-center justify-center mb-4">
-                <CheckCircle2 size={32} className="text-emerald-400" />
-              </div>
-              <h2 className="text-2xl font-bold text-[var(--text)] mb-2">Welcome, {displayName}!</h2>
-              <p className="text-[var(--text-muted)] mb-6">Your account is ready. Let's get you set up.</p>
-              <Button variant="primary" size="lg" className="w-full" onClick={() => navigate('/onboarding')}>
-                Continue Setup
-              </Button>
-              <p className="mt-4 text-sm text-[var(--text-faint)]">
-                Already have an account?{' '}
-                <Link to="/login" className="text-[var(--accent)] hover:underline">Sign in</Link>
-              </p>
+    <div className="min-h-screen bg-[var(--bg)] text-[var(--text)] flex items-center justify-center px-4 py-12">
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ type: 'spring', stiffness: 200, damping: 25 }} className="relative w-full max-w-md">
+        <div className="flex justify-center mb-8"><Link to="/" className="flex items-center gap-3 group"><span className="relative flex h-10 w-10 items-center justify-center rounded-xl overflow-hidden shadow-lg"><span className="absolute inset-0 bg-gradient-to-br from-indigo-600 via-violet-500 to-purple-600" /><span className="relative text-white font-bold text-xl">A</span></span><span className="text-xl font-semibold text-[var(--text)] group-hover:text-[var(--accent)] transition-colors">Aera Learning</span></Link></div>
+        <div className="glass-strong rounded-2xl p-8 border border-[var(--glass-border)] shadow-lg">
+          {created ? (
+            <motion.div initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} className="text-center py-4">
+              <div className="mx-auto w-16 h-16 rounded-full bg-emerald-500/10 flex items-center justify-center mb-4"><CheckCircle2 size={32} className="text-emerald-500" /></div>
+              <h1 className="text-2xl font-bold mb-2">Welcome, {displayName}!</h1><p className="text-[var(--text-muted)] mb-6">Your secure account is ready. Let’s personalize your learning space.</p>
+              <Button variant="primary" size="lg" className="w-full" onClick={() => navigate('/onboarding', { replace: true })}>Continue setup</Button>
             </motion.div>
           ) : (
             <>
-              <h1 className="text-2xl font-bold text-[var(--text)] mb-1">Create account</h1>
-              <p className="text-[var(--text-muted)] mb-6">Start your learning journey today — it's free</p>
-
-              {errors.form && (
-                <div className="flex items-center gap-2 mb-4 p-3 rounded-xl bg-[var(--bg-accent-1)]/30 border border-red-500/20 text-red-400 text-sm">
-                  <AlertCircle size={16} className="flex-shrink-0" />
-                  {errors.form}
-                </div>
-              )}
-
-              <form onSubmit={handleSubmit} className="space-y-5">
-                <div>
-                  <label className="block text-sm font-medium text-[var(--text)] mb-1.5">Display Name</label>
-                  <div className="relative">
-                    <User size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-faint)]" />
-                    <input
-                      type="text"
-                      value={displayName}
-                      onChange={(e) => setDisplayName(e.target.value)}
-                      placeholder="How should we call you?"
-                      className={cn(
-                        'w-full h-12 pl-10 pr-4 rounded-xl bg-[var(--glass-bg)] border',
-                        errors.displayName ? 'border-red-500/50' : 'border-[var(--glass-border)]',
-                        'text-[var(--text)] placeholder-[var(--text-faint)] focus:border-[var(--accent)] focus:outline-none focus:ring-2 focus-ring-[var(--accent)]/30',
-                        'text-sm transition-colors'
-                      )}
-                      autoFocus
-                    />
-                    {errors.displayName && <p className="mt-1 text-xs text-red-400">{errors.displayName}</p>}
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-[var(--text)] mb-1.5">Username</label>
-                  <div className="relative">
-                    <Mail size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-faint)]" />
-                    <input
-                      type="text"
-                      value={username}
-                      onChange={(e) => setUsername(e.target.value)}
-                      placeholder="Choose a unique username"
-                      className={cn(
-                        'w-full h-12 pl-10 pr-4 rounded-xl bg-[var(--glass-bg)] border',
-                        errors.username ? 'border-red-500/50' : 'border-[var(--glass-border)]',
-                        'text-[var(--text)] placeholder-[var(--text-faint)] focus:border-[var(--accent)] focus:outline-none focus:ring-2 focus-ring-[var(--accent)]/30',
-                        'text-sm transition-colors'
-                      )}
-                    />
-                    {errors.username && <p className="mt-1 text-xs text-red-400">{errors.username}</p>}
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-[var(--text)] mb-1.5">Password</label>
-                  <div className="relative">
-                    <Lock size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-faint)]" />
-                    <input
-                      type={showPassword ? 'text' : 'password'}
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      placeholder="Min. 6 characters"
-                      className={cn(
-                        'w-full h-12 pl-10 pr-10 rounded-xl bg-[var(--glass-bg)] border',
-                        errors.password ? 'border-red-500/50' : 'border-[var(--glass-border)]',
-                        'text-[var(--text)] placeholder-[var(--text-faint)] focus:border-[var(--accent)] focus:outline-none focus:ring-2 focus-ring-[var(--accent)]/30',
-                        'text-sm transition-colors'
-                      )}
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-faint)] hover:text-[var(--text)] transition-colors"
-                      aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    >
-                      {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                    </button>
-                    {errors.password && <p className="mt-1 text-xs text-red-400">{errors.password}</p>}
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-[var(--text)] mb-1.5">Confirm Password</label>
-                  <div className="relative">
-                    <Lock size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-faint)]" />
-                    <input
-                      type="password"
-                      value={confirmPassword}
-                      onChange={(e) => setConfirmPassword(e.target.value)}
-                      placeholder="Repeat your password"
-                      className={cn(
-                        'w-full h-12 pl-10 pr-4 rounded-xl bg-[var(--glass-bg)] border',
-                        errors.confirmPassword ? 'border-red-500/50' : 'border-[var(--glass-border)]',
-                        'text-[var(--text)] placeholder-[var(--text-faint)] focus:border-[var(--accent)] focus:outline-none focus:ring-2 focus-ring-[var(--accent)]/30',
-                        'text-sm transition-colors'
-                      )}
-                    />
-                    {errors.confirmPassword && <p className="mt-1 text-xs text-red-400">{errors.confirmPassword}</p>}
-                  </div>
-                </div>
-
-                <Button type="submit" variant="primary" size="lg" className="w-full" disabled={loading}>
-                  {loading ? (
-                    <span className="flex items-center gap-2">
-                      <span className="animate-spin rounded-full h-4 w-4 border-2 border-current border-t-transparent" />
-                      Creating account…
-                    </span>
-                  ) : (
-                    'Create Account'
-                  )}
-                </Button>
-
-                <div className="mt-5 text-center text-sm text-[var(--text-muted)]">
-                  Already have an account?{' '}
-                  <Link to="/login" className="text-[var(--accent)] hover:underline font-medium">
-                    Sign in
-                  </Link>
-                </div>
+              <h1 className="text-2xl font-bold text-[var(--text)] mb-1">Create your account</h1><p className="text-[var(--text-muted)] mb-6">Start learning with a secure Aera account.</p>
+              {error && <div className="flex items-center gap-2 mb-4 p-3 rounded-xl bg-[var(--bg-accent-1)]/30 border border-red-500/20 text-red-400 text-sm" role="alert"><AlertCircle size={16} className="flex-shrink-0" />{error}</div>}
+              <form onSubmit={handleSubmit} className="space-y-4">
+                <div><label htmlFor="register-name" className="block text-sm font-medium mb-1.5">Your name</label><div className="relative"><User size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-faint)]" /><input id="register-name" required autoComplete="name" value={displayName} onChange={(event) => setDisplayName(event.target.value)} placeholder="Sania Mughal" className={cn('w-full h-12 pl-10 pr-4 rounded-xl bg-[var(--glass-bg)] border border-[var(--glass-border)]', 'text-[var(--text)] placeholder-[var(--text-faint)] focus:border-[var(--accent)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/30 text-sm transition-colors')} /></div></div>
+                <div><label htmlFor="register-email" className="block text-sm font-medium mb-1.5">Email address</label><div className="relative"><Mail size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-faint)]" /><input id="register-email" type="email" required autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" className={cn('w-full h-12 pl-10 pr-4 rounded-xl bg-[var(--glass-bg)] border border-[var(--glass-border)]', 'text-[var(--text)] placeholder-[var(--text-faint)] focus:border-[var(--accent)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/30 text-sm transition-colors')} /></div></div>
+                <div><label htmlFor="register-password" className="block text-sm font-medium mb-1.5">Password</label><div className="relative"><Lock size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-faint)]" /><input id="register-password" type={showPassword ? 'text' : 'password'} required minLength={8} autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="At least 8 characters" className={cn('w-full h-12 pl-10 pr-4 rounded-xl bg-[var(--glass-bg)] border border-[var(--glass-border)]', 'text-[var(--text)] placeholder-[var(--text-faint)] focus:border-[var(--accent)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/30 text-sm transition-colors')} /></div><button type="button" onClick={() => setShowPassword((value) => !value)} className="mt-1 text-xs text-[var(--text-faint)] hover:text-[var(--text)]">{showPassword ? 'Hide password' : 'Show password'}</button></div>
+                <div><label htmlFor="register-confirm" className="block text-sm font-medium mb-1.5">Confirm password</label><input id="register-confirm" type="password" required autoComplete="new-password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} placeholder="Enter the same password again" className={cn('w-full h-12 px-4 rounded-xl bg-[var(--glass-bg)] border border-[var(--glass-border)]', 'text-[var(--text)] placeholder-[var(--text-faint)] focus:border-[var(--accent)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/30 text-sm transition-colors')} /></div>
+                <Button type="submit" variant="primary" size="lg" className="w-full" disabled={loading}>{loading ? 'Creating secure account…' : 'Create account'}</Button>
               </form>
+              <div className="relative my-4"><div className="absolute inset-0 flex items-center"><span className="w-full border-t border-[var(--glass-border)]" /></div><div className="relative flex justify-center"><span className="bg-[var(--bg)] px-3 text-xs text-[var(--text-faint)]">OR</span></div></div>
+              <Button type="button" variant="secondary" size="lg" className="w-full" disabled={loading} onClick={handleGoogle}>Sign up with Google</Button>
+              <p className="mt-5 text-center text-sm text-[var(--text-muted)]">Already have an account? <Link to="/login" className="text-[var(--accent)] hover:underline font-medium">Sign in</Link></p>
             </>
           )}
         </div>

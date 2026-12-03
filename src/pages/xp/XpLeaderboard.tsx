@@ -133,6 +133,7 @@ export function XpLeaderboard() {
                 </div>
               </div>
             </motion.div>
+            </div>
           </header>
 
           {/* Main Content */}
@@ -377,7 +378,6 @@ export function XpLeaderboard() {
             </motion.div>
           </div>
         </div>
-      </div>
     </main>
   )
 }

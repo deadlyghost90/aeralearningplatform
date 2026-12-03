@@ -7,6 +7,7 @@ import { cn } from '@/utils/cn'
  */
 export function GlassPanel({
   className,
+  children,
   blur = 'lg',
   refraction = true,
   specular = true,
@@ -78,6 +79,7 @@ export function GlassPanel({
  */
 export function GlassButton({
   className,
+  children,
   variant: buttonVariant = 'primary',
   size: buttonSize = 'md',
   ...props
@@ -127,11 +129,12 @@ export function GlassButton({
  */
 export function GradientBorder({
   className,
+  children,
   ...props
 }: {
   className?: string
   children: React.ReactNode
-}) => {
+}) {
   return (
     <div
       className={cn(
@@ -152,33 +155,21 @@ export function GradientBorder({
  */
 export function Spotlight({
   className,
+  children,
   intensity = 0.3,
   ...props
 }: {
   className?: string
   intensity?: number
   children: React.ReactNode
-}) => {
+}) {
   return (
     <div
       className={cn(
         'relative rounded-2xl overflow-hidden',
         className
       )}
-      style={{
-        '&::after': {
-          content: '""',
-          position: 'absolute',
-          inset: 0,
-          borderRadius: 'inherit',
-          background:
-            'radial-gradient(circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(91, 95, 240, ' +
-            intensity +
-            ', transparent 40%)',
-          opacity: 0,
-          transition: 'opacity 0.2s ease-out',
-        },
-      }}
+      style={{ '--spotlight-intensity': intensity } as React.CSSProperties}
       {...props}
     >
       {children}
@@ -192,13 +183,14 @@ export function Spotlight({
  */
 export function LiquidNavItem({
   className,
+  children,
   active = false,
   ...props
 }: {
   className?: string
   active?: boolean
   children: React.ReactNode
-}) => {
+}) {
   return (
     <div
       className={cn(

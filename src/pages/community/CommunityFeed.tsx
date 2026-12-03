@@ -147,7 +147,7 @@ export function CommunityFeed() {
       </motion.div>
 
       {/* Main Content */}
-      <div class="pt-20 pb-12">
+      <div className="pt-20 pb-12">
         {/* Tabs */}
         <motion.div
           initial={{ opacity: 0, y: 10 }}

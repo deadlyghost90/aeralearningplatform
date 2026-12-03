@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion'
 import { useAppStore } from '@/features/state/AppStore'
-import { useAuth, auth, db } from '@/services/firebase'
+import { useAuth } from '@/features/auth/AuthContext'
+import { db } from '@/services/firebase'
 import {
   GlassPanel,
   GlassCard,
@@ -85,7 +86,7 @@ export function CreatorStudioEarnings({ navigate, creator }) {
 
           {/* Revenue Target Progress */}
           <Progress value={creator.monthlyRevenue} max={5000} size={8} className="mt-4" />
-          <p className="text-xs text-aera-text-muted mt-2">of ${5,000} monthly target</p>
+          <p className="text-xs text-aera-text-muted mt-2">of $5,000 monthly target</p>
         </GlassPanel>
 
         {/* Revenue Streams */}

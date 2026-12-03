@@ -4,6 +4,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react'
@@ -19,6 +20,9 @@ import { POSTS } from '@/data/mock/community'
 import { CONVERSATIONS } from '@/data/mock/community'
 import { NOTIFICATIONS } from '@/data/mock/notifications'
 import { loadJSON, saveJSON } from '@/services/storage'
+import { useAuth } from '@/features/auth/AuthContext'
+import { firestoreDb } from '@/services/firebase'
+import { doc, onSnapshot, serverTimestamp, setDoc } from 'firebase/firestore'
 
 export interface PublishedItem {
   id: string;
@@ -46,7 +50,7 @@ interface PersistedState {
 }
 
 const initialState: PersistedState = {
-  xp: CURRENT_USER.totalXp,
+  xp: 0,
   xpLog: [],
   lessonProgress: {},
   claimedChallenges: ['wc4'],
@@ -121,13 +125,64 @@ interface AppStore extends PersistedState {
 const AppContext = createContext<AppStore | null>(null)
 
 export function AppProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<PersistedState>(() =>
-    loadJSON('app', initialState)
-  )
+  const { user } = useAuth()
+  const [state, setState] = useState<PersistedState>(initialState)
+  const syncReady = useRef(false)
+  const lastSyncedState = useRef('')
 
   useEffect(() => {
-    saveJSON('app', state)
-  }, [state])
+    syncReady.current = false
+    lastSyncedState.current = ''
+    if (!user) {
+      setState(initialState)
+      return
+    }
+
+    const uid = user.uid
+    const cacheKey = `app:${uid}`
+    const cachedState = loadJSON<PersistedState>(cacheKey, initialState)
+    setState(cachedState)
+    const stateDocument = doc(firestoreDb, 'users', uid, 'appState', 'current')
+
+    return onSnapshot(stateDocument, (snapshot) => {
+      if (snapshot.exists() && snapshot.data().data) {
+        const remoteState = snapshot.data().data as PersistedState
+        const signature = JSON.stringify(remoteState)
+        lastSyncedState.current = signature
+        syncReady.current = true
+        saveJSON(cacheKey, remoteState)
+        setState(remoteState)
+        return
+      }
+
+      // Seed a first-time account from its private local cache, never from another user.
+      const signature = JSON.stringify(cachedState)
+      lastSyncedState.current = signature
+      syncReady.current = true
+      void setDoc(stateDocument, { data: cachedState, updatedAt: serverTimestamp() })
+        .catch((error) => console.error('Unable to initialize learner data in Firestore.', error))
+    }, (error) => {
+      syncReady.current = false
+      console.error('Live learner data sync is unavailable; local cache remains usable.', error)
+    })
+  }, [user?.uid])
+
+  useEffect(() => {
+    if (!user) return
+    const cacheKey = `app:${user.uid}`
+    saveJSON(cacheKey, state)
+    if (!syncReady.current) return
+
+    const signature = JSON.stringify(state)
+    if (signature === lastSyncedState.current) return
+    const stateDocument = doc(firestoreDb, 'users', user.uid, 'appState', 'current')
+    const timer = window.setTimeout(() => {
+      lastSyncedState.current = signature
+      void setDoc(stateDocument, { data: state, updatedAt: serverTimestamp() }, { merge: true })
+        .catch((error) => console.error('Unable to save learner data to Firestore.', error))
+    }, 450)
+    return () => window.clearTimeout(timer)
+  }, [state, user?.uid])
 
   const addXp = useCallback((amount: number, reason: string, skillId?: string) => {
     setState((s) => ({
@@ -352,7 +407,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const value = useMemo<AppStore>(
     () => ({
       ...state,
-      currentUser: { ...CURRENT_USER, totalXp: state.xp },
+      currentUser: {
+        ...CURRENT_USER,
+        id: user?.uid ?? CURRENT_USER.id,
+        username: user?.email?.split('@')[0] ?? CURRENT_USER.username,
+        displayName: user?.displayName || user?.email?.split('@')[0] || CURRENT_USER.displayName,
+        avatarUrl: user?.photoURL ?? CURRENT_USER.avatarUrl,
+        totalXp: state.xp,
+      },
       addXp,
       toggleLesson,
       claimChallenge,
@@ -374,7 +436,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       clearRecentSearches,
       resetDemo,
     }),
-    [state, addXp, toggleLesson, claimChallenge, bumpChallenge, markNotificationRead, markAllNotificationsRead, pushNotification, togglePostLike, addComment, sendMessage, markConversationRead, toggleSavedTutorial, markTutorialWatched, toggleFollowCreator, addPublished, updatePublished, removePublished, addRecentSearch, clearRecentSearches, resetDemo]
+    [state, user, addXp, toggleLesson, claimChallenge, bumpChallenge, markNotificationRead, markAllNotificationsRead, pushNotification, togglePostLike, addComment, sendMessage, markConversationRead, toggleSavedTutorial, markTutorialWatched, toggleFollowCreator, addPublished, updatePublished, removePublished, addRecentSearch, clearRecentSearches, resetDemo]
   )
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>

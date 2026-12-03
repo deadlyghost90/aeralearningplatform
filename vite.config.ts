@@ -8,6 +8,7 @@ const __dirname = dirname(__filename)
 
 export default defineConfig({
   plugins: [react()],
+  server: { allowedHosts: true, host: '0.0.0.0' },
   resolve: {
     alias: {
       '@': resolve(__dirname, './src'),

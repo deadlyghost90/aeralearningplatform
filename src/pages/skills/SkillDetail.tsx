@@ -79,7 +79,7 @@ export function SkillDetail() {
 
         <div className="relative h-full p-6 lg:p-8 flex flex-col justify-end">
           <div className="flex items-center gap-2 mb-3">
-            {skill.featured && <Badge variant="default"><Star size={12} className="mr-1" /> Featured}</Badge>
+            {skill.featured && <Badge variant="default"><Star size={12} className="mr-1" /> Featured</Badge>}
             {skill.trending && <Badge variant="outline"><TrendingUp size={12} className="mr-1" /> Trending</Badge>}
             <Badge variant="subtle" className="capitalize">{skill.difficulty.toLowerCase()}</Badge>
             <Badge variant="subtle">{skill.category}</Badge>
@@ -384,7 +384,7 @@ function ChapterAccordion({
         </div>
         <div className="flex items-center gap-3">
           {someDone && !allDone && <Badge variant="subtle" className="text-xs">In Progress</Badge>}
-          {allDone && <Badge variant="default" className="text-xs"><CheckCircle size={10} className="mr-1" /> Complete}</Badge>
+          {allDone && <Badge variant="default" className="text-xs"><CheckCircle size={10} className="mr-1" /> Complete</Badge>}
           <ChevronDown size={18} className={cn('text-[var(--text-faint)]', open && 'rotate-180')} />
         </div>
       </button>

@@ -232,7 +232,7 @@ export function TutorialsHome() {
             <div className="mt-6 grid gap-3 sm:grid-cols-3">
               <QuickLink to="/tutorials" icon={<PlayCircle size={18} />} label="All tutorials" />
               <QuickLink to="/xp" icon={<Clock size={18} />} label="Leaderboard" />
-              <QuickLink to "/creator" icon={<Users size={18} />} label="Creator Studio" />
+              <QuickLink to="/creator" icon={<Users size={18} />} label="Creator Studio" />
             </div>
           </motion.div>
         )}

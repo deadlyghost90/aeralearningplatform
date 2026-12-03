@@ -137,7 +137,7 @@ export function CreatorPublish() {
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ type: 'spring', stiffness: 200, damping: 20, delay: 0.05 * i }}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs ${phase === step.key ? 'bg-[var(--accent)] text-white' : 'bg-[var(--glass-bg)] text-[var(--text-muted)] border border-[var(--glass-border)]'}} >
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs ${phase === step.key ? 'bg-[var(--accent)] text-white' : 'bg-[var(--glass-bg)] text-[var(--text-muted)] border border-[var(--glass-border)]'}`}>
               <span>{step.label}</span>
               {i < steps.length - 1 && (
                 <div className="w-2 h-0.5 rounded-full bg-[var(--glass-border)] transition-colors"
@@ -433,6 +433,7 @@ export function CreatorPublish() {
                   <span>Publishing your course...</span>
                 </div>
               ) : isPublished ? (
+                <>
                 <div className="mb-8">
                   <div className="mx-auto w-20 h-20 rounded-full bg-gradient-to-br from-indigo-500 via-violet-500 to-purple-500 flex items-center justify-center mb-4">
                     <CheckCircle size={40} className="text-white" />
@@ -459,6 +460,7 @@ export function CreatorPublish() {
                 >
                   Create Another Course <ArrowRight size={16} />
                 </Button>
+                </>
               ) : (
                 <div>
                   <h2 className="text-2xl font-bold text-[var(--text)] mb-4">

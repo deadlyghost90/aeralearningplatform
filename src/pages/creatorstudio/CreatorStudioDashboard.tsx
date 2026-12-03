@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion'
 import { useAppStore } from '@/features/state/AppStore'
-import { useAuth, auth, db } from '@/services/firebase'
+import { useAuth } from '@/features/auth/AuthContext'
+import { db } from '@/services/firebase'
 import {
   GlassPanel,
   GlassCard,

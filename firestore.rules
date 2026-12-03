@@ -1,0 +1,44 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedInAs(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    match /users/{uid} {
+      allow read: if signedInAs(uid);
+      allow create, update: if signedInAs(uid)
+        && request.resource.data.uid == uid
+        && request.resource.data.keys().hasOnly([
+          'uid', 'email', 'displayName', 'photoURL', 'emailVerified', 'createdAt', 'updatedAt'
+        ]);
+      allow delete: if false;
+
+      match /appState/{stateId} {
+        function validLearnerState() {
+          return request.resource.data.keys().hasOnly(['data', 'updatedAt'])
+            && request.resource.data.data is map
+            && request.resource.data.data.keys().hasAll([
+              'xp', 'xpLog', 'lessonProgress', 'claimedChallenges', 'challengeProgress',
+              'notifications', 'posts', 'conversations', 'savedTutorials',
+              'followedCreators', 'published', 'recentSearches', 'watchedTutorials'
+            ])
+            && request.resource.data.data.keys().hasOnly([
+              'xp', 'xpLog', 'lessonProgress', 'claimedChallenges', 'challengeProgress',
+              'notifications', 'posts', 'conversations', 'savedTutorials',
+              'followedCreators', 'published', 'recentSearches', 'watchedTutorials'
+            ])
+            && request.resource.data.updatedAt == request.time;
+        }
+
+        allow read: if signedInAs(uid) && stateId == 'current';
+        allow create, update: if signedInAs(uid) && stateId == 'current' && validLearnerState();
+        allow delete: if false;
+      }
+    }
+
+    // No public catalog/community writes are enabled until trusted backend rules
+    // and moderation workflows are deployed. Everything else is denied by default.
+  }
+}

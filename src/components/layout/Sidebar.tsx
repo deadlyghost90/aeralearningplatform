@@ -24,6 +24,7 @@ import {
   LogOut,
 } from 'lucide-react'
 import { useAppStore } from '@/features/state/AppStore'
+import { useAuth } from '@/features/auth/AuthContext'
 import { useTheme } from '@/hooks/useTheme'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 
@@ -32,6 +33,7 @@ type NavItem = {
   label: string
   icon: ElementType
   creator?: boolean
+  subItems?: { href: string; label: string }[]
 }
 
 const NAV: NavItem[] = [
@@ -56,14 +58,16 @@ interface SidebarProps {
 export function Sidebar({ open, onClose }: SidebarProps) {
   const location = useLocation()
   const navigate = useNavigate()
-  const { currentUser } = useAppStore()
+  const { xp } = useAppStore()
+  const { user, logout } = useAuth()
+  const displayName = user?.displayName || user?.email?.split('@')[0] || 'Learner'
   const isMobile = useMediaQuery('(max-width: 768px)')
   const [searchQuery, setSearchQuery] = useState('')
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault()
     if (searchQuery.trim()) {
-      navigate(`/search?q=${encodeURIComponent(searchQuery.trim())}`)
+      navigate(`/app/search?q=${encodeURIComponent(searchQuery.trim())}`)
       setSearchQuery('')
     }
   }
@@ -144,17 +148,17 @@ export function Sidebar({ open, onClose }: SidebarProps) {
                 </Tooltip>
                 {hasSubItems && (
                   <div className="mt-2 pl-2 text-sm text-[var(--text-muted)]">
-                    {item.subItems.map((sub) => (
-                      <a
+                    {item.subItems?.map((sub) => (
+                      <NavLink
                         key={sub.href}
-                        href={sub.href}
+                        to={sub.href}
                         onClick={onClose}
                         className="block py-1 px-2 rounded hover:bg-[var(--glass-bg)] transition-colors"
                         style={{ color: 'var(--text-muted)' }}
                         aria-label={sub.label}
                       >
                         {sub.label}
-                      </a>
+                      </NavLink>
                     ))}
                   </div>
                 )}
@@ -166,26 +170,16 @@ export function Sidebar({ open, onClose }: SidebarProps) {
         {/* User section */}
         <div className="border-t border-[var(--glass-border)] p-3">
           <div className="flex items-center gap-3">
-            <Avatar name={currentUser.displayName} size={36} />
+            <Avatar name={displayName} size={36} />
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium text-[var(--text)] truncate">{currentUser.displayName}</p>
-              <p className="text-xs text-[var(--text-faint)] truncate">@{currentUser.username}</p>
+              <p className="text-sm font-medium text-[var(--text)] truncate">{displayName}</p>
+              <p className="text-xs text-[var(--text-faint)] truncate">{user?.email || 'Authenticated learner'}</p>
             </div>
           </div>
 
-          <div className="mt-3 grid grid-cols-3 gap-2 text-center">
-            <div className="rounded-lg p-2 glass">
-              <p className="text-lg font-semibold text-[var(--text)]">{currentUser.level}</p>
-              <p className="text-xs text-[var(--text-faint)]">Level</p>
-            </div>
-            <div className="rounded-lg p-2 glass">
-              <p className="text-lg font-semibold text-[var(--text)]">{currentUser.totalXp.toLocaleString()}</p>
-              <p className="text-xs text-[var(--text-faint)]">XP</p>
-            </div>
-            <div className="rounded-lg p-2 glass">
-              <p className="text-lg font-semibold text-[var(--text)]">{currentUser.streak}</p>
-              <p className="text-xs text-[var(--text-faint)]">Streak</p>
-            </div>
+          <div className="mt-3 rounded-lg p-2 glass text-center">
+            <p className="text-lg font-semibold text-[var(--text)]">{xp.toLocaleString()}</p>
+            <p className="text-xs text-[var(--text-faint)]">Account learning XP</p>
           </div>
 
           <Dropdown
@@ -196,9 +190,9 @@ export function Sidebar({ open, onClose }: SidebarProps) {
               </Button>
             }
             items={[
-              { label: 'Profile', icon: <User size={16} />, onClick: () => navigate('/skills') },
-              { label: 'Settings', icon: <Settings size={16} />, onClick: () => navigate('/overview') },
-              { label: 'Sign out', icon: <LogOut size={16} />, onClick: () => navigate('/'), danger: true },
+              { label: 'Profile', icon: <User size={16} />, onClick: () => navigate('/app/overview') },
+              { label: 'Settings', icon: <Settings size={16} />, onClick: () => navigate('/app/creator/studio/settings') },
+              { label: 'Sign out', icon: <LogOut size={16} />, onClick: () => { void logout().then(() => navigate('/login', { replace: true })) }, danger: true },
             ]}
             align="start"
           />
@@ -212,7 +206,10 @@ export function Sidebar({ open, onClose }: SidebarProps) {
 
 export function TopBar({ onMenuClick }: { onMenuClick: () => void }) {
   const location = useLocation()
-  const { notifications, markNotificationRead, markAllNotificationsRead, currentUser } = useAppStore()
+  const navigate = useNavigate()
+  const { notifications, markNotificationRead, markAllNotificationsRead } = useAppStore()
+  const { user, logout } = useAuth()
+  const displayName = user?.displayName || user?.email?.split('@')[0] || 'Learner'
   const { theme, toggleTheme } = useTheme()
   const unreadCount = notifications.filter((n) => !n.read).length
 
@@ -285,14 +282,14 @@ export function TopBar({ onMenuClick }: { onMenuClick: () => void }) {
                   className="flex items-center gap-2 rounded-lg p-1.5 hover:bg-[var(--glass-bg)]"
                   aria-label="Account menu"
                 >
-                  <Avatar name={currentUser.displayName} size={32} ring />
+                  <Avatar name={displayName} size={32} ring />
                 </button>
               </Tooltip>
             }
             items={[
-              { label: 'Profile', icon: <User size={16} />, onClick: () => (window.location.href = '/skills') },
-              { label: 'Settings', icon: <Settings size={16} />, onClick: () => (window.location.href = '/overview') },
-              { label: 'Sign out', icon: <LogOut size={16} />, onClick: () => (window.location.href = '/'), danger: true },
+              { label: 'Profile', icon: <User size={16} />, onClick: () => navigate('/app/overview') },
+              { label: 'Settings', icon: <Settings size={16} />, onClick: () => navigate('/app/creator/studio/settings') },
+              { label: 'Sign out', icon: <LogOut size={16} />, onClick: () => { void logout().then(() => navigate('/login', { replace: true })) }, danger: true },
             ]}
             align="end"
           />
