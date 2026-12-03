@@ -2,6 +2,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { useState, useRef, useEffect } from 'react'
 import { useAppStore } from '@/features/state/AppStore'
 import type { User } from '@/types'
+import { MOCK_CHAT_ROOMS, MOCK_MESSAGES } from '@/data/mock/community'
 import { Button } from '@/components/ui/Button'
 import { Avatar } from '@/components/ui/Avatar'
 import { Badge } from '@/components/ui/Badge'
@@ -27,7 +28,7 @@ import {
 
 export function CommunityChat() {
   const { currentUser } = useAppStore()
-  const [selectedRoom, setSelectedRoom] = useState<string | null>(null)
+  const [selectedRoom, setSelectedRoom] = useState<string | null>('r1')
   const [search, setSearch] = useState('')
   const [messageInput, setMessageInput] = useState('')
   const [showCreateRoom, setShowCreateRoom] = useState(false)
@@ -35,20 +36,6 @@ export function CommunityChat() {
   const [newRoomType, setNewRoomType] = useState<'public' | 'private' | 'direct'>('public')
   const [showRoomInfo, setShowRoomInfo] = useState(false)
   const messagesEndRef = useRef<HTMLDivElement>(null)
-
-  // Mock data - in production these would come from Firebase
-  const MOCK_CHAT_ROOMS = [
-    { id: 'room-1', name: 'General', type: 'public', participants: 12, onlineCount: 8, unreadCount: 0, avatarUrl: '/avatars/1.jpg', lastMessage: { content: 'Welcome to the General room!', senderName: 'Alex', createdAt: new Date() }, avatar: '/avatars/1.jpg' },
-    { id: 'room-2', name: 'Web Dev', type: 'public', participants: 7, onlineCount: 5, unreadCount: 3, avatarUrl: '/avatars/2.jpg', lastMessage: { content: 'Just deployed my first site!', senderName: 'Sam', createdAt: new Date() }, avatar: '/avatars/2.jpg' },
-    { id: 'room-3', name: 'Design', type: 'public', participants: 5, onlineCount: 3, unreadCount: 1, avatarUrl: '/avatars/3.jpg', lastMessage: { content: 'Color palette ideas?', senderName: 'Riya', createdAt: new Date() }, avatar: '/avatars/3.jpg' },
-  ]
-
-  const MOCK_MESSAGES = [
-    { id: 'm-1', roomId: 'room-1', senderName: 'Alex', senderAvatar: '/avatars/1.jpg', content: 'Welcome to the General room!', createdAt: new Date(Date.now() - 300000), readBy: [], attachments: [] },
-    { id: 'm-2', roomId: 'room-1', senderName: 'Sam', senderAvatar: '/avatars/2.jpg', content: 'Hi everyone!', createdAt: new Date(Date.now() - 600000), readBy: [], attachments: [] },
-    { id: 'm-3', roomId: 'room-2', senderName: 'Sam', senderAvatar: '/avatars/2.jpg', content: 'Just deployed my first site!', createdAt: new Date(Date.now() - 900000), readBy: [], attachments: [] },
-    { id: 'm-4', roomId: 'room-3', senderName: 'Riya', senderAvatar: '/avatars/3.jpg', content: 'Color palette ideas?', createdAt: new Date(Date.now() - 1200000), readBy: [], attachments: [] },
-  ]
 
   const room = MOCK_CHAT_ROOMS.find(r => r.id === selectedRoom)
   const messages = MOCK_MESSAGES.filter(m => m.roomId === selectedRoom || (selectedRoom === null && m.roomId === 'room-1'))
@@ -65,17 +52,6 @@ export function CommunityChat() {
   const handleSendMessage = () => {
     if (!messageInput.trim() || !room) return
     setMessageInput('')
-  }
-
-  if (!room && !showCreateRoom) {
-    return (
-      <div className="min-h-screen flex items-center justify-center glass-strong rounded-xl">
-        <div className="text-center">
-          <MessageSquare className="mx-auto text-[var(--text-faint)] mb-3" size={48} />
-          <p className="text-[var(--text-muted)]">Select a chat room to start messaging</p>
-        </div>
-      </div>
-    )
   }
 
   return (
@@ -152,22 +128,22 @@ export function CommunityChat() {
           {/* Chat Header */}
           <div className="flex items-center gap-3 p-4 border-b border-[var(--glass-border)] glass">
             <div className="relative">
-              {selectedRoom && (
-                <Avatar name={selectedRoom.name} size={40} src={selectedRoom.avatarUrl} />
+              {room && (
+                <Avatar name={room?.name ?? 'Chat room'} size={40} src={room?.avatarUrl} />
               )}
-              {selectedRoom && selectedRoom.unreadCount > 0 && (
+              {selectedRoom && (room?.unreadCount ?? 0) > 0 && (
                 <span className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-[var(--accent)] text-white text-xs font-medium flex items-center justify-center">
-                  {selectedRoom.unreadCount > 9 ? '9+' : selectedRoom.unreadCount}
+                  {room?.unreadCount > 9 ? '9+' : room?.unreadCount}
                 </span>
               )}
             </div>
             <div className="flex-1 min-w-0">
-              {selectedRoom && (
+              {room && (
                 <>
-                  <h3 className="font-semibold text-[var(--text)] truncate">{selectedRoom.name}</h3>
+                  <h3 className="font-semibold text-[var(--text)] truncate">{room?.name}</h3>
                   <p className="text-xs text-[var(--text-muted)] flex items-center gap-1">
-                    {selectedRoom.type === 'dm' ? 'Direct message' : `${selectedRoom.participants.length} members`}
-                    {selectedRoom.onlineCount > 0 && selectedRoom.type !== 'dm' && (
+                    {room?.type === 'dm' ? 'Direct message' : `${room?.participants.length ?? 0} members`}
+                    {selectedRoom.onlineCount > 0 && room?.type !== 'dm' && (
                       <span className="text-emerald-400">· {selectedRoom.onlineCount} online</span>
                     )}
                   </p>
@@ -191,7 +167,7 @@ export function CommunityChat() {
           <div className="flex-1 overflow-y-auto p-4 space-y-4" ref={el => { if (el) el.scrollTop = el.scrollHeight; }}>
             <AnimatePresence>
               {messages.map((msg, i) => (
-                <MessageBubble key={msg.id} message={msg} index={i} isOwn={msg.senderId === currentUser.id || msg.sender === currentUser.displayName} currentUser={currentUser} />
+                <MessageBubble key={msg.id} message={msg} index={i} isOwn={msg.senderId === currentUser.id} currentUser={currentUser} />
               ))}
             </AnimatePresence>
             <div ref={messagesEndRef} />
@@ -233,7 +209,7 @@ export function CommunityChat() {
 
       {/* Mobile layout */}
       <div className="lg:hidden flex flex-col h-full">
-        {selectedRoom ? (
+        {room ? (
           <MobileChatView
             room={room}
             messages={messages}
@@ -340,7 +316,7 @@ export function CommunityChat() {
 
               <div className="space-y-6">
                 <div className="flex items-center gap-4">
-                  <Avatar name={room?.name} size={56} src={room?.avatarUrl} />
+                  <Avatar name={room?.name ?? 'Chat room'} size={56} src={room?.avatarUrl} />
                   <div>
                     <h4 className="font-semibold text-[var(--text)]">{room?.name}</h4>
                     <p className="text-sm text-[var(--text-muted)]">
@@ -348,7 +324,7 @@ export function CommunityChat() {
                     </p>
                     <div className="flex items-center gap-2 mt-2">
                       <Badge variant="subtle" className="capitalize">{room?.type}</Badge>
-                      {room?.unreadCount > 0 && <Badge variant="default">{room?.unreadCount} unread</Badge>}
+                      {(room?.unreadCount ?? 0) > 0 && <Badge variant="default">{room?.unreadCount} unread</Badge>}
                     </div>
                   </div>
                 </div>
@@ -366,9 +342,9 @@ export function CommunityChat() {
                         {p.id === currentUser.id && <Badge variant="subtle" className="text-xs">You</Badge>}
                       </div>
                     ))}
-                    {room?.participants?.length > 10 && (
+                    {(room?.participants.length ?? 0) > 10 && (
                       <p className="text-sm text-[var(--text-muted)] text-center py-2">
-                        +{room?.participants?.length - 10} more members
+                        +{(room?.participants.length ?? 0) - 10} more members
                       </p>
                     )}
                   </div>
@@ -556,7 +532,7 @@ function MobileChatView({
 
       <div className="flex-1 overflow-y-auto p-4 space-y-4" ref={el => { if (el) el.scrollTop = el.scrollHeight; }}>
         {messages.map((msg, i) => (
-          <MessageBubble key={msg.id} message={msg} index={i} isOwn={msg.senderId === currentUser.id || msg.sender === currentUser.displayName} currentUser={currentUser} />
+          <MessageBubble key={msg.id} message={msg} index={i} isOwn={msg.senderId === currentUser.id} currentUser={currentUser} />
         ))}
         <div ref={messagesEndRef} />
       </div>
