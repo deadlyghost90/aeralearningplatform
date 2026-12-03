@@ -325,7 +325,7 @@ export function CreatorDashboard() {
 
             <p className="text-sm text-[var(--text-muted)]">
               Verified sales data is not connected yet. Sales figures will appear here when transaction records are available.
-            </p>>
+            </p>
           </motion.div>
 
           {/* Settings Link */}
