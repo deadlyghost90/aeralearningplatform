@@ -2,14 +2,13 @@ import { useMemo, useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { useSearchParams, useNavigate, Link } from 'react-router-dom'
 import { useAppStore } from '@/features/state/AppStore'
-import { SKILLS, SKILL_CATEGORIES } from '@/data/mock/skills'
+import { SKILLS } from '@/data/mock/skills'
 import { TUTORIALS } from '@/data/mock/tutorials'
 import { TOOLS } from '@/data/mock/tools'
 import { MOCK_CREATORS } from '@/data/mock/creators'
 import { Avatar } from '@/components/ui/Avatar'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
-import { cn } from '@/utils/cn'
 import { formatNumber, timeAgo } from '@/utils/format'
 import {
   Search,
@@ -65,8 +64,6 @@ export function SearchPage() {
     }
   }, [q])
 
-  const totalResults =
-    results.skills.length + results.tutorials.length + results.tools.length + results.creators.length
 
   return (
     <main className="min-h-screen bg-[var(--bg)] text-[var(--text)] antialiased">
